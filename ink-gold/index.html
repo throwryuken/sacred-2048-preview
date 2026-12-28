@@ -8378,6 +8378,230 @@ html:root body[data-path] #board .tile[data-value="131072"] .tile-face::after{
 }
 /* ===== end layer: s2048-v55-13-ascension-escalation ===== */
 
+/* ===== layer: s2048-v55-14-battlefield-aura ===== */
+/* SACRED 2048 — Cradle Battlefield Weight, Clash VFX & Living General Aura
+   Zero gameplay changes. Strict 1-to-17 living aura escalation, Lord+ grid spiritual pressure,
+   pre-clash tension pulses, border energy veins, and full prefers-reduced-motion support. */
+
+/* Ensure #board allows VFX aura/shockwave bleed without clipping */
+html:root body[data-path] #board{
+  overflow:visible!important;
+}
+
+/* Grid Spiritual Pressure & Aura Bleed Canvas (behind .tile, above .cell) */
+#ascGridBleed{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1;
+  border-radius:inherit;
+  opacity:.95;
+}
+
+/* Single Capped-Budget 60fps Living Aura + Pre-Clash + Combat-Collision VFX Canvas */
+#ascVfxCanvas{
+  position:absolute;
+  inset:-36px;
+  width:calc(100% + 72px);
+  height:calc(100% + 72px);
+  pointer-events:none;
+  z-index:19;
+}
+
+/* Escalating Board Border Energy Veins (#ascBorderVeins on #boardShell) */
+#ascBorderVeins{
+  position:absolute;
+  inset:-2px;
+  width:calc(100% + 4px);
+  height:calc(100% + 4px);
+  pointer-events:none;
+  z-index:2;
+  opacity:0;
+  transition:opacity .65s ease;
+  overflow:visible;
+}
+#ascBorderVeins .vein-base{
+  fill:none;
+  stroke:var(--vein-color,#D4AB5E);
+  stroke-width:1.25px;
+  stroke-opacity:.45;
+}
+#ascBorderVeins .vein-pulse{
+  fill:none;
+  stroke:var(--vein-glow,#F5D58E);
+  stroke-width:2.2px;
+  stroke-linecap:round;
+  stroke-dasharray:18 42;
+  stroke-dashoffset:0;
+  filter:drop-shadow(0 0 5px var(--vein-glow,#F5D58E));
+  animation:ascVeinFlow 5.4s linear infinite;
+}
+#ascBorderVeins.asc-vein-surge .vein-pulse{
+  stroke-width:3.2px;
+  filter:drop-shadow(0 0 10px var(--vein-glow,#F5D58E));
+}
+
+html:root body[data-path][data-env-tier="1"] #ascBorderVeins{
+  opacity:0!important;
+}
+html:root body[data-path][data-env-tier="2"] #ascBorderVeins{
+  opacity:.42;
+  --vein-color:#C79C4E;
+  --vein-glow:#F2CB78;
+}
+html:root body[data-path][data-env-tier="3"] #ascBorderVeins{
+  opacity:.68;
+  --vein-color:#9B74E8;
+  --vein-glow:#CCA8FF;
+}
+html:root body[data-path][data-env-tier="4"] #ascBorderVeins{
+  opacity:.82;
+  --vein-color:#44C998;
+  --vein-glow:#F5D58E;
+}
+html:root body[data-path][data-env-tier="5"] #ascBorderVeins{
+  opacity:.92;
+  --vein-color:#D82E3A;
+  --vein-glow:#FF6A5C;
+}
+html:root body[data-path][data-env-tier="6"] #ascBorderVeins{
+  opacity:.96;
+  --vein-color:#BFDFFF;
+  --vein-glow:#FFFBF0;
+}
+
+@keyframes ascVeinFlow{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:-320}
+}
+
+/* Richer 1-to-17 Living Madra Coronas (outer edge only — portraits/titles/numerals stay 100% crisp) */
+html:root body[data-path] #board .tile[data-value="2"]{
+  box-shadow:none!important;
+  animation:none!important;
+}
+html:root body[data-path] #board .tile[data-value="4"]{
+  box-shadow:0 0 6px rgba(196,120,76,.22)!important;
+}
+html:root body[data-path] #board .tile[data-value="8"]{
+  box-shadow:0 0 8px rgba(154,174,198,.26)!important;
+}
+html:root body[data-path] #board .tile[data-value="16"]{
+  box-shadow:0 0 11px rgba(74,202,152,.34)!important;
+}
+html:root body[data-path] #board .tile[data-value="32"]{
+  box-shadow:0 0 0 1px rgba(218,176,92,.44),0 0 15px rgba(218,174,88,.36)!important;
+}
+html:root body[data-path] #board .tile[data-value="64"]{
+  box-shadow:0 0 0 1.1px rgba(238,196,108,.56),0 0 20px rgba(238,192,98,.46)!important;
+  animation:ascCoronaGold 3.4s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="128"]{
+  box-shadow:0 0 0 1.25px rgba(252,220,136,.72),0 0 24px rgba(248,204,104,.56),0 0 8px rgba(255,232,168,.30)!important;
+  animation:ascCoronaGold 2.8s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="256"]{
+  box-shadow:0 0 0 1.25px rgba(176,136,246,.68),0 0 22px rgba(152,104,240,.52),0 0 8px rgba(206,174,255,.28)!important;
+  animation:ascCoronaLord 2.7s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="512"]{
+  box-shadow:0 0 0 1.35px rgba(194,152,255,.78),0 0 26px rgba(168,118,248,.60),0 0 10px rgba(216,184,255,.34)!important;
+  animation:ascCoronaLord 2.35s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="1024"]{
+  box-shadow:0 0 0 1.45px rgba(216,180,255,.88),0 0 30px rgba(184,132,255,.66),0 0 12px rgba(245,213,142,.34)!important;
+  animation:ascCoronaLord 2.05s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="2048"]{
+  box-shadow:0 0 0 1.45px rgba(156,208,255,.88),0 0 28px rgba(102,168,250,.60),0 0 12px rgba(245,213,142,.40)!important;
+  animation:ascCoronaSov 2.4s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="4096"]{
+  box-shadow:0 0 0 1.5px rgba(106,240,224,.90),0 0 30px rgba(68,224,206,.62),0 0 12px rgba(192,255,246,.34)!important;
+  animation:ascCoronaSov 2.15s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="8192"]{
+  box-shadow:0 0 0 1.65px rgba(248,218,144,.95),0 0 34px rgba(238,196,102,.64),0 0 18px rgba(68,218,162,.52)!important;
+  animation:ascCoronaSov 1.95s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="16384"]{
+  box-shadow:0 0 0 1.75px rgba(248,72,80,.98),0 0 36px rgba(228,36,46,.74),0 0 14px rgba(255,148,116,.44)!important;
+  animation:ascCoronaDread 1.65s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="32768"]{
+  box-shadow:0 0 0 1.65px rgba(214,238,255,.96),0 0 34px rgba(164,214,255,.68),0 0 14px rgba(255,250,236,.38)!important;
+  animation:ascCoronaSov 2.1s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="65536"]{
+  box-shadow:0 0 0 1.75px rgba(255,246,214,.98),0 0 36px rgba(250,226,154,.72),0 0 14px rgba(255,252,240,.46)!important;
+  animation:ascCoronaSov 1.9s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="131072"]{
+  box-shadow:
+    0 0 0 1.85px rgba(255,251,240,.98),
+    0 0 0 3.4px rgba(245,213,142,.56),
+    0 0 34px rgba(245,213,142,.70),
+    0 0 14px rgba(255,252,244,.58)!important;
+  animation:ascCoronaSov 1.75s ease-in-out infinite;
+}
+
+/* Pre-clash tension lock-on rim pulse for matching high-rank combatants (>= 256) */
+html:root body[data-path] #board .tile.asc-clash-ready{
+  z-index:5;
+}
+html:root body[data-path] #board .tile.asc-clash-ready .tile-face::after{
+  animation:ascClashRimPulse 1.05s ease-in-out infinite;
+}
+
+@keyframes ascCoronaGold{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.06)}
+}
+@keyframes ascCoronaLord{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.085)}
+}
+@keyframes ascCoronaSov{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.10)}
+}
+@keyframes ascCoronaDread{
+  0%,100%{filter:brightness(1) saturate(1)}
+  50%{filter:brightness(1.12) saturate(1.18)}
+}
+@keyframes ascClashRimPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.72}
+}
+
+/* Floating Calligraphic Crest badge inside #ascBreakthrough */
+#ascBreakthrough .asc-bt-crest{
+  display:none;
+  width:24px;
+  height:24px;
+  margin-bottom:3px;
+  color:var(--asc-bt-accent,#F5D58E);
+  filter:drop-shadow(0 0 8px var(--asc-bt-glow,rgba(245,213,142,.65)));
+}
+#ascBreakthrough[data-major="true"] .asc-bt-crest{
+  display:block;
+}
+
+/* Full reduced-motion override for v55.14 battlefield aura */
+@media(prefers-reduced-motion:reduce){
+  #ascVfxCanvas,
+  #ascBorderVeins .vein-pulse{
+    display:none!important;
+    animation:none!important;
+  }
+  html:root body[data-path] #board .tile.asc-clash-ready .tile-face::after{
+    animation:none!important;
+  }
+}
+/* ===== end layer: s2048-v55-14-battlefield-aura ===== */
+
 
 </style>
 </head>
@@ -11815,6 +12039,7 @@ function animateSlides(moves) {
       RunChronicle.commit(result,origin);
       retainMovingTiles(result.moves);
       if(ANDROID_FEEL){AndroidFeel.quiet=!present||document.hidden;try{render();}finally{AndroidFeel.quiet=false;MobileMotion.handoff();}}else render();
+      window.SacredAscension?.onMoveCommit?.(board,result,direction,{ultra:dross.ultra,present:present&&!document.hidden});
       result.mergedValues.forEach(unlockRank);
       const strongest=result.strongestMerge||0;
       const next=present?queuedDirection:null,nextOrigin=queuedOrigin;
@@ -12069,6 +12294,7 @@ function animateSlides(moves) {
     LevelEffects.board(RunAtmosphere.highest);
     TileCraft.present();
     updateDangerState();
+    window.SacredAscension?.syncBoard?.(board,tilePool);
   }
 
   function keyDirection(key) {
@@ -12979,6 +13205,7 @@ function animateSlides(moves) {
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   const isReduced = () => Boolean(REDUCED && REDUCED.matches);
   const isIdle = () => document.hidden || document.body.classList.contains('fx-idle');
+  const isMobileViewport = () => window.innerWidth <= 560;
 
   const ASC_RANK_NAMES = {
     2:'Unsouled', 4:'Copper', 8:'Iron', 16:'Jade',
@@ -12987,33 +13214,247 @@ function animateSlides(moves) {
     2048:'Sage', 4096:'Herald', 8192:'Monarch',
     16384:'Dreadgod', 32768:'Abidan', 65536:'Judge', 131072:'Reaper'
   };
-  let ascAudioCtx = null;
-  function getAscAudio() {
-    try {
-      if (localStorage.getItem('sacred2048Sfx') === '0') return null;
-      if (!ascAudioCtx) ascAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ascAudioCtx.state === 'suspended') ascAudioCtx.resume().catch(() => {});
-      return ascAudioCtx.state === 'running' ? ascAudioCtx : null;
-    } catch (_) { return null; }
+
+  // Elemental / rank identity palettes for the 1-to-17 ladder
+  const RANK_STYLE = {
+    2:      { main:'#8E98A0', hi:'#BCC4CC', ink:'#101417', rgb:'142,152,160', weight:0 },
+    4:      { main:'#CA7E52', hi:'#EEB48C', ink:'#1A110C', rgb:'202,126,82',  weight:1 },
+    8:      { main:'#9EB2C8', hi:'#D2E0EE', ink:'#10161C', rgb:'158,178,200', weight:2 },
+    16:     { main:'#4ECA98', hi:'#9EF0CE', ink:'#0A1A14', rgb:'78,202,152',  weight:3 },
+    32:     { main:'#DDA94E', hi:'#F6DA92', ink:'#1B1408', rgb:'221,169,78',  weight:4 },
+    64:     { main:'#EBB85A', hi:'#FFE4A0', ink:'#1E1506', rgb:'235,184,90',  weight:5 },
+    128:    { main:'#F6CA6A', hi:'#FFF0BC', ink:'#211605', rgb:'246,202,106', weight:6 },
+    256:    { main:'#A87EF4', hi:'#DCC6FF', ink:'#140C26', rgb:'168,126,244', weight:7 },
+    512:    { main:'#B98EFF', hi:'#E8D8FF', ink:'#160C2B', rgb:'185,142,255', weight:8 },
+    1024:   { main:'#CEA4FF', hi:'#FFF0C4', ink:'#180C2E', rgb:'206,164,255', weight:9 },
+    2048:   { main:'#78B8FF', hi:'#E4F2FF', ink:'#0B1628', rgb:'120,184,255', weight:10 },
+    4096:   { main:'#4AE2CE', hi:'#C4FFF6', ink:'#061E1D', rgb:'74,226,206',  weight:11 },
+    8192:   { main:'#F4CF7C', hi:'#64E8B6', ink:'#0B1D16', rgb:'244,207,124', weight:12 },
+    16384:  { main:'#F03E48', hi:'#FFB098', ink:'#220608', rgb:'240,62,72',   weight:13 },
+    32768:  { main:'#B6DCFF', hi:'#FFFFFF', ink:'#0A1526', rgb:'182,220,255', weight:14 },
+    65536:  { main:'#FFEAA8', hi:'#FFFDF2', ink:'#1C1606', rgb:'255,234,168', weight:15 },
+    131072: { main:'#FFFBF0', hi:'#F5D58E', ink:'#06090F', rgb:'245,213,142', weight:16 }
+  };
+  function styleFor(v) {
+    return RANK_STYLE[v] || (v > 131072 ? RANK_STYLE[131072] : RANK_STYLE[2]);
   }
 
   const MAJOR_REALMS = {
-    32:     { kicker: 'GOLD REALM · AWAKENED',      border: '#E3BE7F', accent: '#F5D58E', glow: 'rgba(227,190,127,.36)', chord: [392.00, 493.88, 587.33] },
-    256:    { kicker: 'LORD REALM · SOULFIRE',      border: '#B890FA', accent: '#D8BEFF', glow: 'rgba(164,118,244,.42)', chord: [293.66, 440.00, 587.33, 659.25] },
-    2048:   { kicker: 'CELESTIAL ICON · SAGE',      border: '#98CAFF', accent: '#D8ECFF', glow: 'rgba(124,182,255,.42)', chord: [329.63, 493.88, 659.25, 783.99] },
-    8192:   { kicker: 'SOVEREIGN · MONARCH',        border: '#F5D58E', accent: '#6CE2B4', glow: 'rgba(245,213,142,.46)', chord: [261.63, 392.00, 523.25, 659.25, 783.99] },
-    16384:  { kicker: 'CALAMITY · DREADGOD',        border: '#F04E56', accent: '#FFB4A2', glow: 'rgba(226,44,54,.52)',   chord: [146.83, 220.00, 293.66, 349.23] },
-    32768:  { kicker: 'THE WAY · ABIDAN',           border: '#D4EAFF', accent: '#FFF4CE', glow: 'rgba(196,226,255,.48)', chord: [392.00, 587.33, 783.99, 987.77] },
-    131072: { kicker: 'HIGHEST AUTHORITY · REAPER', border: '#FFFBF0', accent: '#F5D58E', glow: 'rgba(245,213,142,.58)', chord: [220.00, 329.63, 440.00, 659.25, 880.00] }
+    32:     { kicker: 'GOLD REALM · AWAKENED',      border: '#E3BE7F', accent: '#F5D58E', glow: 'rgba(227,190,127,.42)', chord: [392.00, 493.88, 587.33] },
+    256:    { kicker: 'LORD REALM · SOULFIRE',      border: '#B890FA', accent: '#D8BEFF', glow: 'rgba(164,118,244,.48)', chord: [293.66, 440.00, 587.33, 659.25] },
+    512:    { kicker: 'LORD REALM · OVERLORD',      border: '#C69EFF', accent: '#E6D4FF', glow: 'rgba(182,132,252,.48)', chord: [311.13, 466.16, 622.25, 698.46] },
+    1024:   { kicker: 'PEAK LORD · ARCHLORD',       border: '#D8B4FF', accent: '#FFE8B0', glow: 'rgba(202,154,255,.52)', chord: [329.63, 493.88, 659.25, 783.99] },
+    2048:   { kicker: 'CELESTIAL ICON · SAGE',      border: '#98CAFF', accent: '#D8ECFF', glow: 'rgba(124,182,255,.50)', chord: [329.63, 493.88, 659.25, 783.99, 987.77] },
+    4096:   { kicker: 'SPIRIT BODY · HERALD',       border: '#66E8D8', accent: '#C8FFF6', glow: 'rgba(72,224,206,.52)',  chord: [349.23, 523.25, 698.46, 880.00] },
+    8192:   { kicker: 'SOVEREIGN · MONARCH',        border: '#F5D58E', accent: '#6CE2B4', glow: 'rgba(245,213,142,.56)', chord: [261.63, 392.00, 523.25, 659.25, 783.99] },
+    16384:  { kicker: 'CALAMITY · DREADGOD',        border: '#F04E56', accent: '#FFB4A2', glow: 'rgba(226,44,54,.62)',   chord: [146.83, 220.00, 293.66, 349.23, 440.00] },
+    32768:  { kicker: 'THE WAY · ABIDAN',           border: '#D4EAFF', accent: '#FFF4CE', glow: 'rgba(196,226,255,.56)', chord: [392.00, 587.33, 783.99, 987.77] },
+    65536:  { kicker: 'COURT OF SEVEN · JUDGE',     border: '#FFF0BA', accent: '#FFFDF0', glow: 'rgba(255,232,162,.62)', chord: [293.66, 440.00, 587.33, 880.00, 1174.66] },
+    131072: { kicker: 'HIGHEST AUTHORITY · REAPER', border: '#FFFBF0', accent: '#F5D58E', glow: 'rgba(245,213,142,.68)', chord: [220.00, 329.63, 440.00, 659.25, 880.00] }
   };
 
+  // ---------- Audio & Haptics ----------
+  let ascAudioCtx = null;
+  let ascNoiseBuf = null;
+  let lastMergeAudioAt = 0;
+
+  function sfxAllowed() {
+    try { return localStorage.getItem('sacred2048Sfx') !== '0'; } catch (_) { return true; }
+  }
+
+  function getAscAudio() {
+    try {
+      if (!sfxAllowed()) return null;
+      if (!ascAudioCtx) ascAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ascAudioCtx.state === 'suspended') ascAudioCtx.resume().catch(() => {});
+      if (ascAudioCtx.state !== 'running') return null;
+      if (!ascNoiseBuf) {
+        const len = Math.ceil(ascAudioCtx.sampleRate * 0.22);
+        ascNoiseBuf = ascAudioCtx.createBuffer(1, len, ascAudioCtx.sampleRate);
+        const d = ascNoiseBuf.getChannelData(0);
+        let seed = 48271;
+        for (let i = 0; i < len; i++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          d[i] = ((seed / 4294967296) * 2 - 1) * Math.pow(1 - i / len, 1.4);
+        }
+      }
+      return ascAudioCtx;
+    } catch (_) { return null; }
+  }
+
+  function playCombatMergeAudio(maxVal, mergesInMove, comboStreak) {
+    try {
+      const nowMs = performance.now();
+      if (nowMs - lastMergeAudioAt < 45) return;
+      const ctx = getAscAudio();
+      if (!ctx) return;
+      lastMergeAudioAt = nowMs;
+      const t = ctx.currentTime;
+      const st = styleFor(maxVal);
+      const w = st.weight; // 0..16
+      const comboBoost = Math.min(0.28, (Math.max(0, mergesInMove - 1) * 0.10) + (Math.max(0, comboStreak - 1) * 0.04));
+      const pitchLift = 1 + Math.min(0.18, Math.max(0, comboStreak - 1) * 0.025 + Math.max(0, mergesInMove - 1) * 0.04);
+
+      // 1. Sub-bass impact thump (scales from subtle tap at 16 to seismic war-drum at 8192+)
+      if (maxVal >= 4) {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = maxVal >= 256 ? 'triangle' : 'sine';
+        const fStart = Math.max(58, (150 - w * 4.5) * pitchLift);
+        const fEnd = Math.max(28, 56 - w * 1.8);
+        const dur = Math.min(0.42, 0.09 + w * 0.018);
+        const g = Math.min(0.14, (0.018 + w * 0.0062) * (1 + comboBoost));
+        osc.frequency.setValueAtTime(fStart, t);
+        osc.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+        amp.gain.setValueAtTime(0.0001, t);
+        amp.gain.exponentialRampToValueAtTime(g, t + 0.008);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(amp).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      // 2. Metallic / bronze gong resonance (Gold 32+ upward)
+      if (maxVal >= 32) {
+        const baseF = (maxVal >= 16384 ? 148 : maxVal >= 2048 ? 220 : maxVal >= 256 ? 262 : 340) * pitchLift;
+        const ratios = maxVal >= 256 ? [1, 1.498, 2.38] : [1, 1.502];
+        const gongDur = Math.min(0.68, 0.22 + (w - 4) * 0.032);
+        const gPeak = Math.min(0.055, (0.016 + (w - 4) * 0.0028) * (1 + comboBoost));
+        ratios.forEach((r, idx) => {
+          const o = ctx.createOscillator();
+          const a = ctx.createGain();
+          o.type = idx === 2 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(baseF * r, t);
+          o.frequency.exponentialRampToValueAtTime(baseF * r * 0.988, t + gongDur);
+          a.gain.setValueAtTime(0.0001, t);
+          a.gain.exponentialRampToValueAtTime(gPeak / (idx + 1), t + 0.012);
+          a.gain.exponentialRampToValueAtTime(0.0001, t + gongDur);
+          o.connect(a).connect(ctx.destination);
+          o.start(t);
+          o.stop(t + gongDur + 0.02);
+        });
+      }
+
+      // 3. Crackling madra surge (filtered noise burst on Lord 256+)
+      if (maxVal >= 256 && ascNoiseBuf) {
+        const src = ctx.createBufferSource();
+        const flt = ctx.createBiquadFilter();
+        const amp = ctx.createGain();
+        src.buffer = ascNoiseBuf;
+        flt.type = maxVal >= 16384 ? 'lowpass' : 'bandpass';
+        flt.frequency.setValueAtTime(maxVal >= 16384 ? 1600 : 2100, t);
+        flt.frequency.exponentialRampToValueAtTime(maxVal >= 16384 ? 180 : 620, t + 0.19);
+        flt.Q.value = maxVal >= 16384 ? 1.2 : 2.2;
+        const ng = Math.min(0.065, (0.024 + (w - 7) * 0.004) * (1 + comboBoost));
+        amp.gain.setValueAtTime(0.0001, t);
+        amp.gain.exponentialRampToValueAtTime(ng, t + 0.006);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
+        src.connect(flt).connect(amp).connect(ctx.destination);
+        src.start(t);
+        src.stop(t + 0.22);
+      }
+
+      // 4. Harmonic overtone bloom (Sage 2048+ or big multi-merge combo)
+      if (maxVal >= 2048 || mergesInMove >= 2) {
+        const notes = maxVal >= 16384
+          ? [220, 329.63, 440]
+          : maxVal >= 2048
+            ? [329.63, 493.88, 659.25]
+            : [440, 554.37];
+        notes.forEach((f, idx) => {
+          const o = ctx.createOscillator();
+          const a = ctx.createGain();
+          const t0 = t + 0.02 + idx * 0.028;
+          const d = maxVal >= 2048 ? 0.42 : 0.22;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f * pitchLift, t0);
+          a.gain.setValueAtTime(0.0001, t0);
+          a.gain.exponentialRampToValueAtTime(Math.max(0.008, 0.022 - idx * 0.004), t0 + 0.022);
+          a.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+          o.connect(a).connect(ctx.destination);
+          o.start(t0);
+          o.stop(t0 + d + 0.02);
+        });
+      }
+    } catch (_) {}
+  }
+
+  function triggerHaptics(maxVal, mergesInMove) {
+    if (isReduced() || !sfxAllowed()) return;
+    try {
+      if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+      if (maxVal >= 8192) navigator.vibrate([18, 24, 34]);
+      else if (maxVal >= 2048) navigator.vibrate([14, 18, 22]);
+      else if (maxVal >= 256) navigator.vibrate(mergesInMove >= 2 ? [16, 16, 18] : 18);
+      else if (maxVal >= 32) navigator.vibrate(mergesInMove >= 2 ? [10, 14, 10] : 10);
+    } catch (_) {}
+  }
+
+  function playBreakthroughChime(rank, majorCfg) {
+    try {
+      const ctx = getAscAudio();
+      if (!ctx) return;
+      const freqs = majorCfg ? majorCfg.chord : [440, 554.37];
+      const baseGain = majorCfg ? 0.048 : 0.024;
+      const now = ctx.currentTime;
+      // Deep breakthrough war-gong foundation for major realms
+      if (majorCfg) {
+        const sub = ctx.createOscillator();
+        const sg = ctx.createGain();
+        sub.type = 'triangle';
+        const f0 = rank >= 16384 ? 92 : rank >= 2048 ? 110 : 130;
+        sub.frequency.setValueAtTime(f0, now);
+        sub.frequency.exponentialRampToValueAtTime(f0 * 0.58, now + 0.65);
+        sg.gain.setValueAtTime(0.0001, now);
+        sg.gain.exponentialRampToValueAtTime(0.085, now + 0.015);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+        sub.connect(sg).connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.72);
+      }
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = rank >= 16384 && idx === 0 ? 'triangle' : 'sine';
+        const t0 = now + idx * (majorCfg ? 0.055 : 0.035);
+        const dur = majorCfg ? 0.66 : 0.24;
+        osc.frequency.setValueAtTime(f, t0);
+        amp.gain.setValueAtTime(0.0001, t0);
+        amp.gain.exponentialRampToValueAtTime(Math.max(0.009, baseGain - idx * 0.004), t0 + 0.018);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(amp).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  // ---------- DOM Layers ----------
   let currentTier = 1;
   let ambientLayer = null;
   let cornerSeals = null;
-  let mergeLayer = null;
-  let mergeSlots = [];
-  let mergeCursor = 0;
-  let btEl = null, btKicker = null, btRank = null, btTimer = 0, btAnim = null;
+  let borderVeins = null;
+  let gridBleedCanvas = null;
+  let gridBleedCtx = null;
+  let vfxCanvas = null;
+  let vfxCtx = null;
+  let btEl = null, btCrest = null, btKicker = null, btRank = null, btTimer = 0, btAnim = null;
+
+  // Board snapshot for living auras, Lord+ grid bleed, and pre-clash tension arcs
+  const VFX_PAD = 36;
+  let boardW = 0, boardH = 0, vfxDpr = 1;
+  let liveTiles = [];      // { r, c, value, x, y, w, h, cx, cy, el }
+  let clashPairs = [];     // { a, b, value, axis }
+  let comboStreak = 0;
+
+  // Capped-budget particle & effect pools (strictly GPU-friendly 60fps)
+  const auraParticles = [];   // max 72
+  const burstParticles = [];  // max 140
+  const shockwaves = [];      // expanding rings, slashes, rune rings, opposing streams, core flashes
+  let rafId = 0;
+  let lastFrameTs = 0;
+  let auraSpawnAcc = 0;
+  let bleedDirty = true;
 
   function ensureAmbient() {
     if (ambientLayer && ambientLayer.parentNode) return;
@@ -13021,7 +13462,6 @@ function animateSlides(moves) {
     ambientLayer = document.createElement('div');
     ambientLayer.id = 'ascAmbientLayer';
     ambientLayer.setAttribute('aria-hidden', 'true');
-    // Strictly outer left/right edges so tiles are never obscured
     const specs = [
       { left: '2.5%',  sz: 7,  dur: '13s', delay: '-2s',  dx: '14px'  },
       { left: '5.5%',  sz: 10, dur: '17s', delay: '-8s',  dx: '-10px' },
@@ -13051,18 +13491,69 @@ function animateSlides(moves) {
   function ensureCornerSeals() {
     const shell = document.getElementById('boardShell');
     if (!shell) return;
-    if (cornerSeals && cornerSeals.parentNode === shell) return;
-    cornerSeals = document.createElement('div');
-    cornerSeals.className = 'asc-corner-seals';
-    cornerSeals.setAttribute('aria-hidden', 'true');
-    const sealSvg = (cls) =>
-      '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none">' +
-      '<path d="M2 14V2h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>' +
-      '<path class="seal-accent" d="M5.5 11.5V5.5h6" stroke="currentColor" stroke-width="1.15" stroke-opacity=".82"/>' +
-      '<rect x="4.5" y="4.5" width="3" height="3" transform="rotate(45 6 6)" fill="currentColor" fill-opacity=".85"/>' +
-      '</svg>';
-    cornerSeals.innerHTML = sealSvg('seal-tl') + sealSvg('seal-tr') + sealSvg('seal-bl') + sealSvg('seal-br');
-    shell.appendChild(cornerSeals);
+    if (!cornerSeals || cornerSeals.parentNode !== shell) {
+      cornerSeals = document.createElement('div');
+      cornerSeals.className = 'asc-corner-seals';
+      cornerSeals.setAttribute('aria-hidden', 'true');
+      const sealSvg = (cls) =>
+        '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M2 14V2h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>' +
+        '<path class="seal-accent" d="M5.5 11.5V5.5h6" stroke="currentColor" stroke-width="1.15" stroke-opacity=".82"/>' +
+        '<rect x="4.5" y="4.5" width="3" height="3" transform="rotate(45 6 6)" fill="currentColor" fill-opacity=".85"/>' +
+        '</svg>';
+      cornerSeals.innerHTML = sealSvg('seal-tl') + sealSvg('seal-tr') + sealSvg('seal-bl') + sealSvg('seal-br');
+      shell.appendChild(cornerSeals);
+    }
+    if (!borderVeins || borderVeins.parentNode !== shell) {
+      borderVeins = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      borderVeins.id = 'ascBorderVeins';
+      borderVeins.setAttribute('aria-hidden', 'true');
+      borderVeins.setAttribute('viewBox', '0 0 100 100');
+      borderVeins.setAttribute('preserveAspectRatio', 'none');
+      borderVeins.innerHTML =
+        '<rect class="vein-base" vector-effect="non-scaling-stroke" x="0.6" y="0.6" width="98.8" height="98.8" rx="2.6"/>' +
+        '<rect class="vein-pulse" vector-effect="non-scaling-stroke" x="0.6" y="0.6" width="98.8" height="98.8" rx="2.6"/>';
+      shell.appendChild(borderVeins);
+    }
+  }
+
+  function ensureBoardCanvases() {
+    const boardEl = document.getElementById('board');
+    if (!boardEl) return false;
+    if (!gridBleedCanvas || gridBleedCanvas.parentNode !== boardEl) {
+      gridBleedCanvas = document.createElement('canvas');
+      gridBleedCanvas.id = 'ascGridBleed';
+      gridBleedCanvas.setAttribute('aria-hidden', 'true');
+      boardEl.appendChild(gridBleedCanvas);
+      gridBleedCtx = gridBleedCanvas.getContext('2d');
+    }
+    if (!vfxCanvas || vfxCanvas.parentNode !== boardEl) {
+      vfxCanvas = document.createElement('canvas');
+      vfxCanvas.id = 'ascVfxCanvas';
+      vfxCanvas.setAttribute('aria-hidden', 'true');
+      boardEl.appendChild(vfxCanvas);
+      vfxCtx = vfxCanvas.getContext('2d');
+    }
+    resizeCanvases();
+    return true;
+  }
+
+  function resizeCanvases() {
+    const boardEl = document.getElementById('board');
+    if (!boardEl || !vfxCanvas || !gridBleedCanvas) return;
+    const w = boardEl.clientWidth || 0;
+    const h = boardEl.clientHeight || 0;
+    if (!w || !h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w === boardW && h === boardH && dpr === vfxDpr) return;
+    boardW = w;
+    boardH = h;
+    vfxDpr = dpr;
+    gridBleedCanvas.width = Math.round(w * dpr);
+    gridBleedCanvas.height = Math.round(h * dpr);
+    vfxCanvas.width = Math.round((w + VFX_PAD * 2) * dpr);
+    vfxCanvas.height = Math.round((h + VFX_PAD * 2) * dpr);
+    bleedDirty = true;
   }
 
   function syncTier(tier, _rank) {
@@ -13074,236 +13565,823 @@ function animateSlides(moves) {
     ensureCornerSeals();
   }
 
-  function ensureMergeLayer() {
-    const board = document.getElementById('board');
-    if (!board) return false;
-    if (mergeLayer && mergeLayer.parentNode === board) return true;
-    mergeLayer = document.createElement('div');
-    mergeLayer.className = 'asc-merge-layer';
-    mergeLayer.setAttribute('aria-hidden', 'true');
-    mergeSlots = [];
-    for (let i = 0; i < 4; i++) {
-      const ring = document.createElement('i');
-      ring.className = 'asc-fx-ring';
-      const geo = document.createElement('i');
-      geo.className = 'asc-fx-geo';
-      const slash = document.createElement('i');
-      slash.className = 'asc-fx-slash';
-      const sparks = [];
-      for (let s = 0; s < 6; s++) {
-        const sp = document.createElement('i');
-        sp.className = 'asc-fx-spark';
-        mergeLayer.appendChild(sp);
-        sparks.push(sp);
-      }
-      mergeLayer.append(ring, geo, slash);
-      mergeSlots.push({ ring, geo, slash, sparks });
-    }
-    board.appendChild(mergeLayer);
-    return true;
-  }
-
   function runAnim(el, frames, duration, easing = 'cubic-bezier(.18,.72,.24,1)') {
-    if (!el || typeof el.animate !== 'function') return;
+    if (!el || typeof el.animate !== 'function') return null;
     if (el._ascAnim) { try { el._ascAnim.cancel(); } catch (_) {} }
     const a = el.animate(frames, { duration, easing, fill: 'none' });
     el._ascAnim = a;
     a.finished.then(() => { if (el._ascAnim === a) el._ascAnim = null; }, () => {});
+    return a;
   }
 
-  function boardMicroSettle(px) {
-    if (isReduced()) return;
+  // ---------- Directional Board Thump & Radial Neighbor Recoil ----------
+  function dirVector(direction) {
+    if (direction === 'left')  return { x: -1, y: 0 };
+    if (direction === 'right') return { x:  1, y: 0 };
+    if (direction === 'up')    return { x:  0, y: -1 };
+    if (direction === 'down')  return { x:  0, y: 1 };
+    return { x: 0, y: 1 };
+  }
+
+  function boardDirectionalThump(maxVal, direction, mergesInMove, comboStreakVal) {
+    if (isReduced() || maxVal < 32) return;
     const shell = document.getElementById('boardShell');
     if (!shell || typeof shell.animate !== 'function') return;
+    const dv = dirVector(direction);
+    const baseAmp =
+      maxVal >= 16384 ? 6.5 :
+      maxVal >= 8192  ? 5.6 :
+      maxVal >= 2048  ? 4.6 :
+      maxVal >= 512   ? 3.6 :
+      maxVal >= 256   ? 3.0 :
+      maxVal >= 128   ? 2.2 : 1.6;
+    const comboMul = 1 + Math.min(0.28, Math.max(0, mergesInMove - 1) * 0.12 + Math.max(0, comboStreakVal - 1) * 0.04);
+    const amp = Math.min(7.5, baseAmp * comboMul);
+    const dur = maxVal >= 8192 ? 240 : maxVal >= 256 ? 195 : 150;
+    const px = dv.x || 0.35;
+    const py = dv.y || 0.35;
     runAnim(shell, [
       { transform: 'translate3d(0,0,0)' },
-      { transform: 'translate3d(0,' + px + 'px,0)' },
+      { transform: 'translate3d(' + (px * amp).toFixed(2) + 'px,' + (py * amp).toFixed(2) + 'px,0)', offset: 0.18 },
+      { transform: 'translate3d(' + (-px * amp * 0.55).toFixed(2) + 'px,' + (-py * amp * 0.55).toFixed(2) + 'px,0)', offset: 0.48 },
+      { transform: 'translate3d(' + (px * amp * 0.22).toFixed(2) + 'px,' + (py * amp * 0.22).toFixed(2) + 'px,0)', offset: 0.76 },
       { transform: 'translate3d(0,0,0)' }
-    ], 135, 'cubic-bezier(.22,.68,.35,1)');
+    ], dur, 'cubic-bezier(.22,.68,.35,1)');
   }
 
-  function mergeImpact(tileEl, value, opts = {}) {
-    if (!tileEl || isIdle() || !ensureMergeLayer()) return;
-    const v = Number(value) || Number(tileEl.dataset.value) || 2;
-    const cx = tileEl.offsetLeft + tileEl.offsetWidth * 0.5;
-    const cy = tileEl.offsetTop + tileEl.offsetHeight * 0.5;
-    const size = Math.min(tileEl.offsetWidth, tileEl.offsetHeight) || 88;
-    const slot = mergeSlots[mergeCursor++ % mergeSlots.length];
+  function applyMergeSlam(tileEl, value, direction) {
+    if (isReduced() || !tileEl) return;
+    const face = tileEl._face || tileEl.querySelector('.tile-face');
+    if (!face || typeof face.animate !== 'function') return;
+    const horizontal = direction === 'left' || direction === 'right';
+    if (value <= 8) {
+      runAnim(face, [
+        { transform: 'scale(1)' },
+        { transform: horizontal ? 'scale(0.94,1.04)' : 'scale(1.04,0.94)', offset: 0.22 },
+        { transform: 'scale(1.045)', offset: 0.58 },
+        { transform: 'scale(1)' }
+      ], 125, 'cubic-bezier(.2,.78,.28,1)');
+      return;
+    }
+    if (value <= 128) {
+      const sq = value >= 64 ? 0.87 : 0.90;
+      const st = value >= 64 ? 1.07 : 1.05;
+      const ov = value >= 128 ? 1.15 : value >= 32 ? 1.12 : 1.09;
+      runAnim(face, [
+        { transform: 'scale(1)' },
+        { transform: horizontal ? 'scale(' + sq + ',' + st + ')' : 'scale(' + st + ',' + sq + ')', offset: 0.16 },
+        { transform: 'scale(' + ov + ')', offset: 0.48 },
+        { transform: 'scale(0.97)', offset: 0.78 },
+        { transform: 'scale(1)' }
+      ], value >= 64 ? 195 : 170, 'cubic-bezier(.18,.78,.26,1)');
+      return;
+    }
+    if (value <= 1024) {
+      runAnim(face, [
+        { transform: 'scale(1)' },
+        { transform: horizontal ? 'scale(0.84,1.09)' : 'scale(1.09,0.84)', offset: 0.14 },
+        { transform: 'scale(1.185)', offset: 0.46 },
+        { transform: 'scale(0.955)', offset: 0.76 },
+        { transform: 'scale(1)' }
+      ], 230, 'cubic-bezier(.16,.80,.24,1)');
+      return;
+    }
+    // 2048–131072: monumental war-clash slam
+    const ov = value >= 16384 ? 1.24 : 1.21;
+    runAnim(face, [
+      { transform: 'scale(1)' },
+      { transform: horizontal ? 'scale(0.80,1.12)' : 'scale(1.12,0.80)', offset: 0.14 },
+      { transform: 'scale(' + ov + ')', offset: 0.44 },
+      { transform: 'scale(0.945)', offset: 0.75 },
+      { transform: 'scale(1)' }
+    ], value >= 16384 ? 275 : 250, 'cubic-bezier(.15,.82,.22,1)');
+  }
 
-    // Reduced-motion path: clean subtle opacity pulse only (no bursts, shockwaves, or settle)
+  function applyNeighborRecoil(merges, allTiles) {
+    if (isReduced() || !merges.length || !allTiles.length) return;
+    // Accumulate radial blast impulses on non-merging neighbor tiles
+    const impulses = new Map();
+    for (const m of merges) {
+      if (m.value < 32) continue;
+      const maxPush =
+        m.value >= 16384 ? 7.2 :
+        m.value >= 8192  ? 6.4 :
+        m.value >= 2048  ? 5.2 :
+        m.value >= 512   ? 4.2 :
+        m.value >= 256   ? 3.5 :
+        m.value >= 128   ? 2.8 : 2.1;
+      const maxRadius = m.value >= 2048 ? 2.5 : m.value >= 256 ? 2.1 : 1.55;
+      for (const t of allTiles) {
+        if (t.r === m.r && t.c === m.c) continue;
+        const dr = t.r - m.r;
+        const dc = t.c - m.c;
+        const dist = Math.hypot(dr, dc);
+        if (dist <= 0 || dist > maxRadius) continue;
+        const falloff = Math.max(0.25, 1 - (dist - 1) / (maxRadius + 0.25));
+        const push = maxPush * falloff;
+        const prev = impulses.get(t.el) || { dx: 0, dy: 0 };
+        prev.dx += (dc / dist) * push;
+        prev.dy += (dr / dist) * push;
+        impulses.set(t.el, prev);
+      }
+    }
+    impulses.forEach((vec, el) => {
+      const face = el._face || el.querySelector('.tile-face');
+      if (!face || typeof face.animate !== 'function') return;
+      const dx = Math.max(-8, Math.min(8, vec.dx));
+      const dy = Math.max(-8, Math.min(8, vec.dy));
+      runAnim(face, [
+        { transform: 'translate3d(0,0,0)' },
+        { transform: 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)', offset: 0.24 },
+        { transform: 'translate3d(' + (-dx * 0.18).toFixed(2) + 'px,' + (-dy * 0.18).toFixed(2) + 'px,0)', offset: 0.72 },
+        { transform: 'translate3d(0,0,0)' }
+      ], 210, 'cubic-bezier(.20,.74,.30,1)');
+    });
+  }
+
+  // ---------- Board Sync: Living Auras, Lord+ Grid Bleed, Pre-Clash Tension ----------
+  function syncBoard(grid, tilePoolArr) {
+    if (!ensureBoardCanvases()) return;
+    const boardEl = document.getElementById('board');
+    if (!boardEl) return;
+
+    const tiles = [];
+    const byCoord = new Map();
+    const pool = Array.isArray(tilePoolArr)
+      ? tilePoolArr
+      : Array.from(boardEl.querySelectorAll('.tile'));
+
+    for (const el of pool) {
+      if (!el || el.hidden || el.style.display === 'none') {
+        if (el) el.classList.remove('asc-clash-ready');
+        continue;
+      }
+      const r = Number(el.dataset.row);
+      const c = Number(el.dataset.col);
+      const value = Number(el.dataset.value) || 0;
+      if (!value || Number.isNaN(r) || Number.isNaN(c)) continue;
+      const x = el.offsetLeft;
+      const y = el.offsetTop;
+      const w = el.offsetWidth || 80;
+      const h = el.offsetHeight || 80;
+      const item = { r, c, value, x, y, w, h, cx: x + w * 0.5, cy: y + h * 0.5, el };
+      tiles.push(item);
+      byCoord.set(r + ',' + c, item);
+      el.classList.remove('asc-clash-ready');
+    }
+    liveTiles = tiles;
+
+    // Detect pre-clash pairs: matching high-rank tiles (>= 256) adjacent OR lined up in same row/col with only empty cells between them
+    const pairs = [];
+    const readyEls = new Set();
+    const valAt = (r, c) => {
+      if (Array.isArray(grid) && grid[r]) return grid[r][c] || 0;
+      const t = byCoord.get(r + ',' + c);
+      return t ? t.value : 0;
+    };
+
+    for (let r = 0; r < 4; r++) {
+      let prev = null;
+      for (let c = 0; c < 4; c++) {
+        const v = valAt(r, c);
+        if (!v) continue;
+        const cur = byCoord.get(r + ',' + c);
+        if (prev && cur && prev.value === cur.value && cur.value >= 256) {
+          pairs.push({ a: prev, b: cur, value: cur.value, axis: 'h' });
+          readyEls.add(prev.el);
+          readyEls.add(cur.el);
+        }
+        prev = cur || null;
+      }
+    }
+    for (let c = 0; c < 4; c++) {
+      let prev = null;
+      for (let r = 0; r < 4; r++) {
+        const v = valAt(r, c);
+        if (!v) continue;
+        const cur = byCoord.get(r + ',' + c);
+        if (prev && cur && prev.value === cur.value && cur.value >= 256) {
+          pairs.push({ a: prev, b: cur, value: cur.value, axis: 'v' });
+          readyEls.add(prev.el);
+          readyEls.add(cur.el);
+        }
+        prev = cur || null;
+      }
+    }
+    clashPairs = pairs;
+    if (!isReduced()) {
+      readyEls.forEach((el) => el.classList.add('asc-clash-ready'));
+    }
+
+    bleedDirty = true;
+    paintGridBleed(performance.now());
+    ensureLoopRunning();
+  }
+
+  function paintGridBleed(nowMs) {
+    if (!gridBleedCtx || !boardW || !boardH) return;
+    const ctx = gridBleedCtx;
+    ctx.save();
+    ctx.setTransform(vfxDpr, 0, 0, vfxDpr, 0, 0);
+    ctx.clearRect(0, 0, boardW, boardH);
+
+    // Lord+ tiles (256+) radiate battlefield spiritual pressure across surrounding cells
+    let hasPressure = false;
+    for (const t of liveTiles) {
+      if (t.value < 256) continue;
+      hasPressure = true;
+      const st = styleFor(t.value);
+      const pulse = isReduced() ? 1 : (0.90 + 0.12 * Math.sin(nowMs * 0.0032 + t.r * 1.1 + t.c * 0.7));
+      const radius = t.w * (
+        t.value >= 16384 ? 1.85 :
+        t.value >= 8192  ? 1.70 :
+        t.value >= 2048  ? 1.50 : 1.32
+      );
+      const alpha = (
+        t.value >= 16384 ? 0.34 :
+        t.value >= 8192  ? 0.28 :
+        t.value >= 2048  ? 0.23 : 0.18
+      ) * pulse;
+      const grad = ctx.createRadialGradient(t.cx, t.cy, t.w * 0.18, t.cx, t.cy, radius);
+      grad.addColorStop(0, 'rgba(' + st.rgb + ',' + alpha.toFixed(3) + ')');
+      grad.addColorStop(0.55, 'rgba(' + st.rgb + ',' + (alpha * 0.42).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(' + st.rgb + ',0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, boardW, boardH);
+    }
+    ctx.restore();
+    bleedDirty = false;
+    return hasPressure;
+  }
+
+  // ---------- Combat-Collision Merge Burst Spawner ----------
+  function spawnCombatMergeBurst(cx, cy, size, value, direction, mergesInMove, comboStreakVal, opts) {
+    if (!ensureBoardCanvases()) return;
+    const ultra = Boolean(opts && opts.ultra);
+    const st = styleFor(value);
+    const now = performance.now();
+
+    // Reduced-motion path: clean subtle opacity ring only
     if (isReduced()) {
-      const rSize = Math.round(size * 0.96);
-      slot.ring.style.width = rSize + 'px';
-      slot.ring.style.height = rSize + 'px';
-      slot.ring.style.setProperty('--fx-color', v >= 256 ? '#E3BE7F' : 'rgba(180,190,198,.55)');
-      slot.ring.style.setProperty('--fx-glow', 'transparent');
-      const rx = cx - rSize / 2, ry = cy - rSize / 2;
-      runAnim(slot.ring, [
-        { opacity: 0.45, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1)' }
-      ], 140, 'ease-out');
+      shockwaves.push({
+        kind: 'ring', x: cx, y: cy, r0: size * 0.45, r1: size * 0.50,
+        color: st.main, glow: 'transparent', lw: 2, t0: now, dur: 150, alpha: 0.42
+      });
+      ensureLoopRunning();
       return;
     }
 
-    const ultra = Boolean(opts && opts.ultra);
-    const rSize = Math.round(size * 1.08);
-    const rx = cx - rSize / 2, ry = cy - rSize / 2;
-    slot.ring.style.width = rSize + 'px';
-    slot.ring.style.height = rSize + 'px';
+    const comboScale = 1 + Math.min(0.45, Math.max(0, mergesInMove - 1) * 0.18 + Math.max(0, comboStreakVal - 1) * 0.06);
+    const dv = dirVector(direction);
+    const axisAngle = Math.atan2(dv.y, dv.x);
 
     if (ultra) {
-      slot.ring.style.setProperty('--fx-color', v >= 256 ? '#D8BEFF' : '#E3BE7F');
-      slot.ring.style.setProperty('--fx-glow', 'rgba(227,190,127,.35)');
-      runAnim(slot.ring, [
-        { opacity: 0.65, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.62)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.12)' }
-      ], 85, 'ease-out');
-      return;
-    }
-
-    // Tier 1 (2–16): Quiet crisp ink-tap
-    if (v <= 16) {
-      const col = v === 16 ? 'rgba(84,206,156,.62)' : v === 8 ? 'rgba(170,186,204,.46)' : v === 4 ? 'rgba(202,126,82,.44)' : 'rgba(140,148,156,.34)';
-      slot.ring.style.setProperty('--fx-color', col);
-      slot.ring.style.setProperty('--fx-glow', 'transparent');
-      runAnim(slot.ring, [
-        { opacity: 0.62, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.76)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.06)' }
-      ], 170, 'ease-out');
-      return;
-    }
-
-    // Tier 2 (32–128): Warm golden brush-flash + small gold sparks
-    if (v <= 128) {
-      slot.ring.style.setProperty('--fx-color', '#F2CB78');
-      slot.ring.style.setProperty('--fx-glow', 'rgba(242,203,120,.52)');
-      runAnim(slot.ring, [
-        { opacity: 0.88, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.58)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.24)' }
-      ], 250);
-      const count = v === 128 ? 6 : 4;
-      const dist = size * (v === 128 ? 0.66 : 0.54);
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + 0.35;
-        const sp = slot.sparks[i];
-        sp.style.setProperty('--fx-color', '#F8DC96');
-        sp.style.setProperty('--fx-glow', 'rgba(245,213,142,.85)');
-        runAnim(sp, [
-          { opacity: 0.95, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1)' },
-          { opacity: 0,    transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * dist) + 'px,' + (cy - 2.5 + Math.sin(ang) * dist) + 'px,0) scale(.25)' }
-        ], 290, 'cubic-bezier(.16,.78,.28,1)');
-      }
-      return;
-    }
-
-    // Tier 3 (256–1024): Deep violet soulfire ring + 1.5px tactile board settle
-    if (v <= 1024) {
-      slot.ring.style.setProperty('--fx-color', '#B890FA');
-      slot.ring.style.setProperty('--fx-glow', 'rgba(156,108,244,.65)');
-      runAnim(slot.ring, [
-        { opacity: 0.94, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.52)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.36)' }
-      ], 310);
-      boardMicroSettle(v >= 512 ? 1.8 : 1.3);
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI * 2 * i) / 6;
-        const sp = slot.sparks[i];
-        sp.style.setProperty('--fx-color', '#DFCAFF');
-        sp.style.setProperty('--fx-glow', 'rgba(164,118,244,.90)');
-        runAnim(sp, [
-          { opacity: 0.95, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1.05)' },
-          { opacity: 0,    transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * size * 0.72) + 'px,' + (cy - 2.5 + Math.sin(ang) * size * 0.72) + 'px,0) scale(.2)' }
-        ], 340);
-      }
-      return;
-    }
-
-    // Tier 4 (2048–8192): Geometric celestial ripple (expanding rotated square gold-emerald)
-    if (v <= 8192) {
-      const gSize = Math.round(size * 0.94);
-      const gx = cx - gSize / 2, gy = cy - gSize / 2;
-      slot.geo.style.width = gSize + 'px';
-      slot.geo.style.height = gSize + 'px';
-      slot.geo.style.setProperty('--fx-color', v === 8192 ? '#F5D58E' : v === 4096 ? '#6CE8D6' : '#9ACAFF');
-      slot.geo.style.setProperty('--fx-glow', v === 8192 ? 'rgba(72,212,160,.55)' : 'rgba(132,192,255,.52)');
-      runAnim(slot.geo, [
-        { opacity: 0.95, transform: 'translate3d(' + gx + 'px,' + gy + 'px,0) rotate(12deg) scale(.55)' },
-        { opacity: 0,    transform: 'translate3d(' + gx + 'px,' + gy + 'px,0) rotate(57deg) scale(1.46)' }
-      ], 380);
-      slot.ring.style.setProperty('--fx-color', '#E8C57B');
-      slot.ring.style.setProperty('--fx-glow', 'rgba(232,197,123,.48)');
-      runAnim(slot.ring, [
-        { opacity: 0.80, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.60)' },
-        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.42)' }
-      ], 360);
-      boardMicroSettle(1.8);
-      return;
-    }
-
-    // Tier 5 (16384): Mythic blood-crimson shockwave + ember sparks + 2px settle
-    if (v === 16384) {
-      slot.ring.style.setProperty('--fx-color', '#F24850');
-      slot.ring.style.setProperty('--fx-glow', 'rgba(226,38,48,.78)');
-      runAnim(slot.ring, [
-        { opacity: 1, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.48)' },
-        { opacity: 0, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.62)' }
-      ], 420);
-      boardMicroSettle(2.2);
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI * 2 * i) / 6 + 0.25;
-        const sp = slot.sparks[i];
-        sp.style.setProperty('--fx-color', '#FFB8A0');
-        sp.style.setProperty('--fx-glow', 'rgba(236,52,58,.95)');
-        runAnim(sp, [
-          { opacity: 1, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1.25)' },
-          { opacity: 0, transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * size * 0.90) + 'px,' + (cy - 2.5 + Math.sin(ang) * size * 0.90) + 'px,0) scale(.2)' }
-        ], 400);
-      }
-      return;
-    }
-
-    // Tier 6 (32768–131072): Cutting stroke of ivory-gold light + crisp Way ring
-    const sWidth = Math.round(size * 1.95);
-    slot.slash.style.width = sWidth + 'px';
-    const sx = cx - sWidth / 2, sy = cy - 1.5;
-    runAnim(slot.slash, [
-      { opacity: 0, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(.15)' },
-      { opacity: 1, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(1.08)', offset: 0.26 },
-      { opacity: 0, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(1.32)' }
-    ], 380);
-    slot.ring.style.setProperty('--fx-color', '#FFFBF0');
-    slot.ring.style.setProperty('--fx-glow', 'rgba(245,213,142,.72)');
-    runAnim(slot.ring, [
-      { opacity: 0.96, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.54)' },
-      { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.56)' }
-    ], 400);
-    boardMicroSettle(2.0);
-  }
-
-  function playBreakthroughChime(rank, majorCfg) {
-    try {
-      const ctx = getAscAudio();
-      if (!ctx) return;
-      const freqs = majorCfg ? majorCfg.chord : [440, 554.37];
-      const baseGain = majorCfg ? 0.042 : 0.022;
-      const now = ctx.currentTime;
-      freqs.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const amp = ctx.createGain();
-        osc.type = rank >= 16384 && idx === 0 ? 'triangle' : 'sine';
-        const t0 = now + idx * (majorCfg ? 0.055 : 0.035);
-        const dur = majorCfg ? 0.58 : 0.24;
-        osc.frequency.setValueAtTime(f, t0);
-        amp.gain.setValueAtTime(0.0001, t0);
-        amp.gain.exponentialRampToValueAtTime(Math.max(0.008, baseGain - idx * 0.004), t0 + 0.018);
-        amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(amp).connect(ctx.destination);
-        osc.start(t0);
-        osc.stop(t0 + dur + 0.02);
+      shockwaves.push({
+        kind: 'ring', x: cx, y: cy, r0: size * 0.30, r1: size * 0.72,
+        color: st.main, glow: st.hi, lw: 2, t0: now, dur: 95, alpha: 0.65
       });
-    } catch (_) {}
+      ensureLoopRunning();
+      return;
+    }
+
+    // 1. Brief luminous core flash/bloom centered on impact (fast decay so portrait/labels stay crisp)
+    shockwaves.push({
+      kind: 'flash', x: cx, y: cy,
+      r0: size * 0.18,
+      r1: size * (value >= 2048 ? 0.82 : value >= 256 ? 0.68 : value >= 32 ? 0.54 : 0.40) * comboScale,
+      color: st.hi, rgb: st.rgb, t0: now, dur: value >= 256 ? 210 : 140,
+      alpha: value >= 2048 ? 0.68 : value >= 256 ? 0.54 : value >= 32 ? 0.40 : 0.24
+    });
+
+    // 2. Opposing madra streams crashing together from the swipe axis into the clash point (16+)
+    if (value >= 16) {
+      const reach = size * (value >= 2048 ? 1.15 : value >= 256 ? 0.92 : 0.70) * comboScale;
+      shockwaves.push({
+        kind: 'clashStreams', x: cx, y: cy, angle: axisAngle, reach,
+        color: st.main, hi: st.hi, ink: st.ink,
+        lw: value >= 2048 ? 4.2 : value >= 256 ? 3.2 : 2.2,
+        t0: now, dur: value >= 2048 ? 240 : 185, alpha: 0.95
+      });
+    }
+
+    // 3. Expanding ink-brush + rank-tinted shockwave rings
+    const ringCount = value >= 8192 ? 3 : value >= 256 ? 2 : 1;
+    for (let i = 0; i < ringCount; i++) {
+      shockwaves.push({
+        kind: 'ring', x: cx, y: cy,
+        r0: size * (0.28 + i * 0.08),
+        r1: size * ((value >= 16384 ? 1.48 : value >= 2048 ? 1.24 : value >= 256 ? 1.04 : value >= 32 ? 0.84 : 0.62) + i * 0.26) * comboScale,
+        color: i === 1 ? st.hi : st.main,
+        ink: i === 0 && value >= 32 ? '#080C0E' : null,
+        glow: st.main,
+        lw: (value >= 2048 ? 3.2 : value >= 256 ? 2.5 : 1.9) - i * 0.4,
+        t0: now + i * 48,
+        dur: (value >= 16384 ? 460 : value >= 256 ? 360 : value >= 32 ? 270 : 175),
+        alpha: 0.95 - i * 0.16
+      });
+    }
+
+    // 4. Sharp calligraphic ink-slashes perpendicular / angled across the clash point (32+)
+    if (value >= 32) {
+      const slashCount = value >= 8192 ? 3 : value >= 256 ? 2 : 1;
+      const baseLen = size * (value >= 16384 ? 2.15 : value >= 2048 ? 1.75 : value >= 256 ? 1.38 : 1.02) * comboScale;
+      for (let i = 0; i < slashCount; i++) {
+        const perp = axisAngle + Math.PI * 0.5 + (i === 0 ? 0.22 : i === 1 ? -0.44 : 0.78);
+        shockwaves.push({
+          kind: 'slash', x: cx, y: cy, angle: perp, len: baseLen * (1 - i * 0.14),
+          color: i === 0 ? st.hi : st.main, ink: '#060A0C',
+          lw: value >= 2048 ? 3.6 : 2.6,
+          t0: now + i * 32, dur: value >= 2048 ? 340 : 250, alpha: 0.96
+        });
+      }
+    }
+
+    // 5. Rotating rune / calligraphic geometric flare ring on Lord+ (256+)
+    if (value >= 256) {
+      shockwaves.push({
+        kind: 'rune', x: cx, y: cy,
+        r0: size * 0.34,
+        r1: size * (value >= 16384 ? 1.32 : value >= 2048 ? 1.12 : 0.92) * comboScale,
+        sides: value >= 32768 ? 8 : value >= 2048 ? 6 : 4,
+        rot0: 0.25, rot1: value >= 2048 ? 1.45 : 1.05,
+        color: st.hi, accent: st.main,
+        t0: now, dur: value >= 2048 ? 440 : 350, alpha: 0.90
+      });
+    }
+
+    // 6. Directional spark / ember / ink-splatter particle bursts (hard-capped pool <= 140)
+    const maxBurstCap = isMobileViewport() ? 96 : 140;
+    const baseSparks =
+      value >= 16384 ? 32 :
+      value >= 8192  ? 26 :
+      value >= 2048  ? 20 :
+      value >= 256   ? 14 :
+      value >= 32    ? 9  :
+      value >= 16    ? 5  : 3;
+    const count = Math.min(38, Math.round(baseSparks * comboScale));
+
+    for (let i = 0; i < count; i++) {
+      if (burstParticles.length >= maxBurstCap) burstParticles.shift();
+      // Bias sparks perpendicular/angled out of the collision plane for real combat impact!
+      const spread = (i % 3 === 0)
+        ? axisAngle + Math.PI * 0.5 + (Math.random() - 0.5) * 0.85
+        : (i % 3 === 1)
+          ? axisAngle - Math.PI * 0.5 + (Math.random() - 0.5) * 0.85
+          : Math.random() * Math.PI * 2;
+      const spd = (size * (1.2 + Math.random() * 2.1)) * (value >= 2048 ? 1.25 : 1) * comboScale;
+      const isInk = value >= 32 && i % 4 === 3;
+      burstParticles.push({
+        x: cx + (Math.random() - 0.5) * size * 0.16,
+        y: cy + (Math.random() - 0.5) * size * 0.16,
+        vx: Math.cos(spread) * spd,
+        vy: Math.sin(spread) * spd,
+        len: isInk ? (4 + Math.random() * 5) : (5 + Math.random() * (value >= 256 ? 10 : 6)),
+        sz: isInk ? (2.2 + Math.random() * 2.2) : (1.6 + Math.random() * 2.0),
+        color: isInk ? '#080C0E' : (i % 2 === 0 ? st.hi : st.main),
+        rim: isInk ? st.main : null,
+        life: 0,
+        maxLife: 0.24 + Math.random() * (value >= 2048 ? 0.30 : 0.20),
+        drag: 0.88
+      });
+    }
+
+    ensureLoopRunning();
   }
 
+  function spawnBreakthroughBoardWave(rank) {
+    if (isReduced() || !ensureBoardCanvases() || !boardW) return;
+    const st = styleFor(rank);
+    const now = performance.now();
+    const cx = boardW * 0.5;
+    const cy = boardH * 0.5;
+    const diag = Math.hypot(boardW, boardH) * 0.62;
+    shockwaves.push({
+      kind: 'ring', x: cx, y: cy, r0: 24, r1: diag,
+      color: st.hi, ink: '#060A0C', glow: st.main, lw: 4.5,
+      t0: now, dur: 680, alpha: 0.96
+    });
+    shockwaves.push({
+      kind: 'ring', x: cx, y: cy, r0: 14, r1: diag * 0.92,
+      color: st.main, glow: st.hi, lw: 2.6,
+      t0: now + 90, dur: 620, alpha: 0.82
+    });
+    if (rank >= 256) {
+      shockwaves.push({
+        kind: 'rune', x: cx, y: cy, r0: 36, r1: diag * 0.72,
+        sides: rank >= 32768 ? 8 : 6, rot0: 0, rot1: 1.2,
+        color: st.hi, accent: st.main, t0: now, dur: 720, alpha: 0.72
+      });
+    }
+    if (borderVeins) {
+      borderVeins.classList.remove('asc-vein-surge');
+      void borderVeins.offsetWidth;
+      borderVeins.classList.add('asc-vein-surge');
+      setTimeout(() => borderVeins && borderVeins.classList.remove('asc-vein-surge'), 900);
+    }
+    ensureLoopRunning();
+  }
+
+  // ---------- Living Per-Tile Aura Particle Spawner (perimeter-hugging!) ----------
+  function spawnAuraParticles(dt) {
+    const cap = isMobileViewport() ? 48 : 72;
+    if (auraParticles.length >= cap || !liveTiles.length) return;
+    auraSpawnAcc += dt;
+    if (auraSpawnAcc < 0.045) return;
+    auraSpawnAcc = 0;
+
+    for (const t of liveTiles) {
+      if (t.value < 32) continue; // Unsouled(2)–Jade(16) stay clean/grounded without tile wisps
+      if (auraParticles.length >= cap) break;
+      const rate =
+        t.value >= 16384 ? 0.58 :
+        t.value >= 8192  ? 0.48 :
+        t.value >= 2048  ? 0.36 :
+        t.value >= 256   ? 0.28 : 0.16;
+      if (Math.random() > rate) continue;
+
+      const st = styleFor(t.value);
+      // Spawn strictly along the tile perimeter so portrait faces & bottom labels stay 100% clear!
+      const edge = Math.floor(Math.random() * 4);
+      let x = t.x, y = t.y;
+      if (edge === 0) { x = t.x + Math.random() * t.w; y = t.y - 1; }
+      else if (edge === 1) { x = t.x + t.w + 1; y = t.y + Math.random() * t.h * 0.78; }
+      else if (edge === 2) { x = t.x - 1; y = t.y + Math.random() * t.h * 0.78; }
+      else { x = t.x + (Math.random() < 0.5 ? 2 : t.w - 2); y = t.y + Math.random() * t.h * 0.65; }
+
+      const isOrbit = t.value >= 2048 && Math.random() < 0.42;
+      const isInk = t.value >= 16384 && Math.random() < 0.28;
+      auraParticles.push({
+        x, y,
+        cx: t.cx, cy: t.cy,
+        orbit: isOrbit,
+        ang: Math.atan2(y - t.cy, x - t.cx),
+        rad: Math.max(t.w, t.h) * 0.53 + Math.random() * 4,
+        angSpd: (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 1.1),
+        vx: (Math.random() - 0.5) * 14,
+        vy: -(16 + Math.random() * (t.value >= 256 ? 26 : 16)),
+        sz: isInk ? (2.2 + Math.random() * 2.0) : (1.5 + Math.random() * (t.value >= 2048 ? 2.2 : 1.6)),
+        color: isInk ? '#12080A' : (Math.random() < 0.5 ? st.hi : st.main),
+        glow: st.main,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.55
+      });
+    }
+  }
+
+  // ---------- Pre-Clash Tension Arc Renderer ----------
+  function drawPreClashArcs(ctx, nowMs) {
+    if (!clashPairs.length) return;
+    const tSec = nowMs * 0.001;
+    for (const pair of clashPairs) {
+      const st = styleFor(pair.value);
+      const ax = pair.a.cx, ay = pair.a.cy;
+      const bx = pair.b.cx, by = pair.b.cy;
+      const isH = pair.axis === 'h';
+      // Anchor at the facing edges of the two combatants so faces stay clean
+      const x0 = isH ? (ax < bx ? pair.a.x + pair.a.w : pair.a.x) : ax;
+      const y0 = isH ? ay : (ay < by ? pair.a.y + pair.a.h : pair.a.y);
+      const x1 = isH ? (ax < bx ? pair.b.x : pair.b.x + pair.b.w) : bx;
+      const y1 = isH ? by : (ay < by ? pair.b.y : pair.b.y + pair.b.h);
+
+      const pulse = 0.55 + 0.45 * Math.sin(tSec * 6.5 + pair.a.r + pair.b.c);
+      const intensity = pair.value >= 8192 ? 1.0 : pair.value >= 2048 ? 0.86 : 0.72;
+      const segments = Math.max(5, Math.min(11, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14)));
+      const jitter = (pair.value >= 8192 ? 7.5 : 5.0) * pulse;
+
+      // Subtle crackling madra arc (2 layered filaments: rank glow + bright core)
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const drawBolt = (lw, stroke, alpha, seedOffset) => {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        for (let i = 1; i < segments; i++) {
+          const f = i / segments;
+          const bxPt = x0 + (x1 - x0) * f;
+          const byPt = y0 + (y1 - y0) * f;
+          const wave = Math.sin(tSec * 24 + i * 3.7 + seedOffset) * jitter * Math.sin(f * Math.PI);
+          if (isH) ctx.lineTo(bxPt, byPt + wave);
+          else ctx.lineTo(bxPt + wave, byPt);
+        }
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = stroke;
+        ctx.globalAlpha = alpha * intensity;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      };
+
+      ctx.shadowColor = st.main;
+      ctx.shadowBlur = pair.value >= 8192 ? 12 : 8;
+      drawBolt(pair.value >= 8192 ? 3.2 : 2.4, st.main, 0.72 * pulse, 0);
+      drawBolt(1.25, st.hi, 0.92 * pulse, 1.9);
+
+      // Facing-edge lock-on resonance flares
+      const flareR = (pair.value >= 8192 ? 5.5 : 4.0) * (0.85 + 0.25 * pulse);
+      ctx.globalAlpha = 0.85 * intensity * pulse;
+      ctx.fillStyle = st.hi;
+      ctx.beginPath(); ctx.arc(x0, y0, flareR * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x1, y1, flareR * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------- Main 60fps Canvas Loop ----------
+  function hasLiveWork() {
+    if (shockwaves.length || burstParticles.length || auraParticles.length) return true;
+    if (!isReduced()) {
+      if (clashPairs.length) return true;
+      for (const t of liveTiles) if (t.value >= 32) return true;
+    }
+    return false;
+  }
+
+  function ensureLoopRunning() {
+    if (rafId || isIdle()) return;
+    if (!hasLiveWork()) return;
+    lastFrameTs = performance.now();
+    rafId = requestAnimationFrame(tickVfx);
+  }
+
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function tickVfx(nowMs) {
+    rafId = 0;
+    if (isIdle() || !vfxCtx || !boardW || !boardH) return;
+    const dt = Math.min(0.05, Math.max(0.004, (nowMs - lastFrameTs) / 1000));
+    lastFrameTs = nowMs;
+
+    resizeCanvases();
+
+    // Gently breathe Lord+ grid spiritual pressure if any 256+ tile is on board
+    if (!isReduced() && (bleedDirty || liveTiles.some((t) => t.value >= 256))) {
+      paintGridBleed(nowMs);
+    }
+
+    const ctx = vfxCtx;
+    ctx.save();
+    ctx.setTransform(vfxDpr, 0, 0, vfxDpr, VFX_PAD * vfxDpr, VFX_PAD * vfxDpr);
+    ctx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+
+    // 1. Living per-tile aura particles
+    if (!isReduced()) {
+      spawnAuraParticles(dt);
+      for (let i = auraParticles.length - 1; i >= 0; i--) {
+        const p = auraParticles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) { auraParticles.splice(i, 1); continue; }
+        const f = p.life / p.maxLife;
+        if (p.orbit) {
+          p.ang += p.angSpd * dt;
+          p.x = p.cx + Math.cos(p.ang) * p.rad;
+          p.y = p.cy + Math.sin(p.ang) * p.rad;
+        } else {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+        const a = Math.sin(f * Math.PI) * 0.82;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = 7;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.sz * (1 - f * 0.35), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Pre-clash tension arcs
+      drawPreClashArcs(ctx, nowMs);
+    }
+
+    // 3. Shockwaves, opposing clash streams, slashes, rune rings & core flashes
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const s = shockwaves[i];
+      if (nowMs < s.t0) continue;
+      const f = (nowMs - s.t0) / s.dur;
+      if (f >= 1) { shockwaves.splice(i, 1); continue; }
+      const ease = 1 - Math.pow(1 - f, 3);
+
+      ctx.save();
+      if (s.kind === 'flash') {
+        const r = s.r0 + (s.r1 - s.r0) * ease;
+        const a = s.alpha * Math.pow(1 - f, 1.8);
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+        g.addColorStop(0, 'rgba(255,252,240,' + (a * 0.95).toFixed(3) + ')');
+        g.addColorStop(0.42, 'rgba(' + s.rgb + ',' + (a * 0.65).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(' + s.rgb + ',0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (s.kind === 'clashStreams') {
+        const a = s.alpha * (1 - f);
+        const head = s.reach * (1 - ease * 0.92);
+        const tail = s.reach * (1 - ease * 0.35);
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.lineCap = 'round';
+        // Opposing streams slamming into (0,0) from both sides of the collision axis
+        for (const dir of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(dir * tail, 0);
+          ctx.lineTo(dir * head, 0);
+          ctx.strokeStyle = s.ink;
+          ctx.globalAlpha = a * 0.55;
+          ctx.lineWidth = s.lw + 2.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(dir * tail, 0);
+          ctx.lineTo(dir * head, 0);
+          ctx.strokeStyle = s.color;
+          ctx.shadowColor = s.hi;
+          ctx.shadowBlur = 10;
+          ctx.globalAlpha = a;
+          ctx.lineWidth = s.lw;
+          ctx.stroke();
+        }
+      } else if (s.kind === 'ring') {
+        const r = s.r0 + (s.r1 - s.r0) * ease;
+        const a = s.alpha * Math.pow(1 - f, 1.45);
+        if (s.ink) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = s.ink;
+          ctx.globalAlpha = a * 0.62;
+          ctx.lineWidth = s.lw + 2.6;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = s.color;
+        ctx.shadowColor = s.glow;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = Math.max(0.8, s.lw * (1 - f * 0.45));
+        ctx.stroke();
+      } else if (s.kind === 'slash') {
+        const half = (s.len * (0.25 + 0.85 * ease)) * 0.5;
+        const a = s.alpha * (f < 0.22 ? f / 0.22 : Math.pow(1 - (f - 0.22) / 0.78, 1.5));
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-half, 0);
+        ctx.lineTo(half, 0);
+        ctx.strokeStyle = s.ink;
+        ctx.globalAlpha = a * 0.72;
+        ctx.lineWidth = s.lw + 2.8;
+        ctx.stroke();
+
+        const grad = ctx.createLinearGradient(-half, 0, half, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.32, s.color);
+        grad.addColorStop(0.5, '#FFFDF6');
+        grad.addColorStop(0.68, s.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.beginPath();
+        ctx.moveTo(-half, 0);
+        ctx.lineTo(half, 0);
+        ctx.strokeStyle = grad;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = s.lw;
+        ctx.stroke();
+      } else if (s.kind === 'rune') {
+        const r = s.r0 + (s.r1 - s.r0) * ease;
+        const rot = s.rot0 + (s.rot1 - s.rot0) * ease;
+        const a = s.alpha * Math.pow(1 - f, 1.35);
+        ctx.translate(s.x, s.y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = s.color;
+        ctx.shadowColor = s.accent;
+        ctx.shadowBlur = 10;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        for (let k = 0; k <= s.sides; k++) {
+          const ang = (Math.PI * 2 * k) / s.sides;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // Inner counter-rotated geometric seal
+        ctx.rotate(-rot * 1.6);
+        ctx.strokeStyle = s.accent;
+        ctx.globalAlpha = a * 0.72;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let k = 0; k <= s.sides; k++) {
+          const ang = (Math.PI * 2 * k) / s.sides + Math.PI / s.sides;
+          const px = Math.cos(ang) * (r * 0.76);
+          const py = Math.sin(ang) * (r * 0.76);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Combat-collision directional sparks & ink splatters
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) { burstParticles.splice(i, 1); continue; }
+      const f = p.life / p.maxLife;
+      const damp = Math.pow(p.drag, dt * 60);
+      p.vx *= damp;
+      p.vy *= damp;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      const ang = Math.atan2(p.vy, p.vx);
+      const len = p.len * (1 - f * 0.6);
+      ctx.save();
+      ctx.globalAlpha = Math.pow(1 - f, 1.3);
+      ctx.lineCap = 'round';
+      if (p.rim) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+        ctx.strokeStyle = p.rim;
+        ctx.lineWidth = p.sz + 1.5;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+      ctx.strokeStyle = p.color;
+      ctx.shadowColor = p.rim || p.color;
+      ctx.shadowBlur = p.rim ? 4 : 8;
+      ctx.lineWidth = p.sz;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    if (hasLiveWork()) {
+      rafId = requestAnimationFrame(tickVfx);
+    }
+  }
+
+  // ---------- Move Commit Hook (called right after render() in performMove) ----------
+  function onMoveCommit(grid, result, direction, opts = {}) {
+    if (!result || !result.newMerged || result.newMerged.size === 0) {
+      comboStreak = 0;
+      return;
+    }
+    if (!opts.present || isIdle()) return;
+    if (!ensureBoardCanvases()) return;
+
+    comboStreak = Math.min(12, comboStreak + 1);
+    const mergesInMove = result.newMerged.size;
+    const ultra = Boolean(opts.ultra);
+
+    // Match merged cell coords to live tiles
+    const merges = [];
+    for (const key of result.newMerged.keys()) {
+      const parts = key.split(',');
+      const r = Number(parts[0]), c = Number(parts[1]);
+      const t = liveTiles.find((x) => x.r === r && x.c === c);
+      if (t) merges.push(t);
+    }
+    if (!merges.length) return;
+
+    let maxVal = 0;
+    for (const m of merges) {
+      if (m.value > maxVal) maxVal = m.value;
+      if (!ultra) applyMergeSlam(m.el, m.value, direction);
+      spawnCombatMergeBurst(m.cx, m.cy, Math.min(m.w, m.h), m.value, direction, mergesInMove, comboStreak, { ultra });
+    }
+
+    if (!ultra) {
+      applyNeighborRecoil(merges, liveTiles);
+      boardDirectionalThump(maxVal, direction, mergesInMove, comboStreak);
+      playCombatMergeAudio(maxVal, mergesInMove, comboStreak);
+      triggerHaptics(maxVal, mergesInMove);
+    }
+  }
+
+  // Backwards-compatible single-tile entry point (no-op if onMoveCommit already fired this frame)
+  function mergeImpact(tileEl, value, opts = {}) {
+    if (!tileEl || isIdle()) return;
+    // Handled with full direction + multi-merge context in onMoveCommit; keep fallback for direct calls
+    if (opts && opts.direct) {
+      const cx = tileEl.offsetLeft + tileEl.offsetWidth * 0.5;
+      const cy = tileEl.offsetTop + tileEl.offsetHeight * 0.5;
+      const sz = Math.min(tileEl.offsetWidth, tileEl.offsetHeight) || 88;
+      spawnCombatMergeBurst(cx, cy, sz, Number(value) || Number(tileEl.dataset.value) || 2, opts.direction || 'right', 1, 1, opts);
+    }
+  }
+
+  // ---------- Non-Blocking Calligraphic Breakthrough Banner & Crest ----------
   function ensureBreakthrough() {
     if (btEl && btEl.parentNode) return;
     btEl = document.createElement('div');
@@ -13312,13 +14390,21 @@ function animateSlides(moves) {
     btEl.setAttribute('role', 'status');
     btEl.setAttribute('aria-live', 'polite');
     btEl.setAttribute('aria-atomic', 'true');
+    btCrest = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    btCrest.setAttribute('class', 'asc-bt-crest');
+    btCrest.setAttribute('viewBox', '0 0 28 28');
+    btCrest.setAttribute('aria-hidden', 'true');
+    btCrest.innerHTML =
+      '<polygon points="14,2 26,14 14,26 2,14" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+      '<polygon points="14,6 22,14 14,22 6,14" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.1"/>' +
+      '<circle cx="14" cy="14" r="2.2" fill="currentColor"/>';
     btKicker = document.createElement('span');
     btKicker.className = 'asc-bt-kicker';
     btRank = document.createElement('strong');
     btRank.className = 'asc-bt-rank';
     const rule = document.createElement('span');
     rule.className = 'asc-bt-rule';
-    btEl.append(btKicker, btRank, rule);
+    btEl.append(btCrest, btKicker, btRank, rule);
     document.body.appendChild(btEl);
   }
 
@@ -13336,7 +14422,18 @@ function animateSlides(moves) {
     ensureBreakthrough();
     clearBreakthrough();
     const splash = document.getElementById('ascensionSplash');
-    if (splash && splash.classList.contains('show')) return;
+    const cine = document.getElementById('milestoneCinematic');
+    if (majorCfg) spawnBreakthroughBoardWave(rank);
+    if ((splash && splash.classList.contains('show')) || (cine && cine.classList.contains('show'))) {
+      playBreakthroughChime(rank, majorCfg);
+      return;
+    }
+    // Defer banner visibility 1 frame so if trackMilestone opens #ascensionSplash/#milestoneCinematic on the same move, they never overlap
+    requestAnimationFrame(() => {
+      if ((splash && splash.classList.contains('show')) || (cine && cine.classList.contains('show'))) {
+        if (btEl) { btEl.hidden = true; btEl.style.opacity = '0'; }
+      }
+    });
     const majorCfg = MAJOR_REALMS[rank] || null;
     const rankLabel = ASC_RANK_NAMES[rank] || String(rank);
     btEl.dataset.major = majorCfg ? 'true' : 'false';
@@ -13353,11 +14450,10 @@ function animateSlides(moves) {
       btEl.style.removeProperty('--asc-bt-glow');
     }
 
-    // Position cleanly ABOVE #boardShell (over toolbar rail, never covering any tile face)
     const shell = document.getElementById('boardShell');
     if (shell) {
       const rect = shell.getBoundingClientRect();
-      const estH = majorCfg ? 62 : 44;
+      const estH = majorCfg ? 84 : 44;
       const topPx = Math.max(8, Math.round(rect.top - estH - 8));
       btEl.style.top = topPx + 'px';
       btEl.style.width = Math.min(Math.round(rect.width), window.innerWidth - 24) + 'px';
@@ -13370,15 +14466,16 @@ function animateSlides(moves) {
       }
     }
 
+
     btEl.hidden = false;
-    const dur = majorCfg ? (isReduced() ? 1500 : 2100) : (isReduced() ? 1050 : 1250);
+    const dur = majorCfg ? (isReduced() ? 1500 : 2250) : (isReduced() ? 1050 : 1250);
     const frames = isReduced()
       ? [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }]
       : [
-          { opacity: 0, transform: 'translate3d(-50%,-8px,0) scale(.95)' },
-          { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1)', offset: 0.14 },
+          { opacity: 0, transform: 'translate3d(-50%,-10px,0) scale(.92)' },
+          { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1.02)', offset: 0.14 },
           { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1)', offset: 0.84 },
-          { opacity: 0, transform: 'translate3d(-50%,-5px,0) scale(.98)' }
+          { opacity: 0, transform: 'translate3d(-50%,-6px,0) scale(.98)' }
         ];
     if (typeof btEl.animate === 'function') {
       btAnim = btEl.animate(frames, { duration: dur, easing: 'cubic-bezier(.18,.72,.24,1)', fill: 'none' });
@@ -13393,7 +14490,31 @@ function animateSlides(moves) {
     const env = document.body.dataset.env || 'env-01';
     const t = Number(String(env).slice(-1)) || 1;
     syncTier(t, Number(document.body.dataset.advancement) || 2);
+    ensureBoardCanvases();
   }
+
+  window.addEventListener('resize', () => { resizeCanvases(); syncBoard(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop(); else ensureLoopRunning();
+  });
+  if (REDUCED && typeof REDUCED.addEventListener === 'function') {
+    REDUCED.addEventListener('change', () => {
+      if (isReduced()) {
+        auraParticles.length = 0;
+        burstParticles.length = 0;
+        shockwaves.length = 0;
+        stopLoop();
+        if (vfxCtx && boardW) {
+          vfxCtx.setTransform(vfxDpr, 0, 0, vfxDpr, VFX_PAD * vfxDpr, VFX_PAD * vfxDpr);
+          vfxCtx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+        }
+        document.querySelectorAll('#board .tile.asc-clash-ready').forEach((el) => el.classList.remove('asc-clash-ready'));
+      } else {
+        syncBoard();
+      }
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
@@ -13402,10 +14523,21 @@ function animateSlides(moves) {
 
   window.SacredAscension = {
     syncTier,
+    syncBoard,
+    onMoveCommit,
     mergeImpact,
     breakthrough,
     clearBreakthrough,
-    getTier: () => currentTier
+    getTier: () => currentTier,
+    getStats: () => ({
+      liveTiles: liveTiles.length,
+      clashPairs: clashPairs.length,
+      auraParticles: auraParticles.length,
+      burstParticles: burstParticles.length,
+      shockwaves: shockwaves.length,
+      comboStreak,
+      reduced: isReduced()
+    })
   };
 })();
 </script>
