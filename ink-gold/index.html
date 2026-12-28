@@ -14421,6 +14421,7 @@ function animateSlides(moves) {
     if (isIdle() || !rank || rank <= 2) return;
     ensureBreakthrough();
     clearBreakthrough();
+    const majorCfg = MAJOR_REALMS[rank] || null;
     const splash = document.getElementById('ascensionSplash');
     const cine = document.getElementById('milestoneCinematic');
     if (majorCfg) spawnBreakthroughBoardWave(rank);
@@ -14434,7 +14435,6 @@ function animateSlides(moves) {
         if (btEl) { btEl.hidden = true; btEl.style.opacity = '0'; }
       }
     });
-    const majorCfg = MAJOR_REALMS[rank] || null;
     const rankLabel = ASC_RANK_NAMES[rank] || String(rank);
     btEl.dataset.major = majorCfg ? 'true' : 'false';
     btEl.dataset.rank = String(rank);
