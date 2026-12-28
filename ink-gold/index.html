@@ -7865,6 +7865,519 @@ html:root body[data-path] .collection-item.locked::after{
 }
 /* ===== end layer: s2048-v55-12-ink-gold-overhaul ===== */
 
+/* ===== layer: s2048-v55-13-ascension-escalation ===== */
+/* SACRED 2048 — Full Ascension Escalation (1B+C, 2A, 3A)
+   Strict 1-to-17 tile power ladder, 6-tier escalating board frame & outer ambient particles,
+   tier-weighted 60fps merge impacts, and non-blocking calligraphic breakthrough reveals.
+   Zero gameplay, scoring, progression, or save changes. Full prefers-reduced-motion support. */
+
+/* Replace legacy unconditional ambient layers with tier-driven #ascAmbientLayer */
+html:root body[data-path] .v5511-madra-layer,
+html:root body[data-path] #runAtmosphere .run-atmosphere__sparks{
+  display:none!important;
+  opacity:0!important;
+}
+
+/* ---------- A. Escalating 6-Tier Board Frame (#boardShell) ---------- */
+html:root body[data-path] #boardShell{
+  position:relative;
+  transition:box-shadow .65s ease,background .65s ease;
+}
+
+/* Tier 1 (2–16, Unsouled–Jade): Humble matte dark-slate/ink frame, ZERO glow, calm stillness */
+html:root body[data-path][data-env-tier="1"] #boardShell{
+  background:linear-gradient(145deg,#151a1d 0%,#0d1113 52%,#101517 100%)!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(118,128,136,.34),
+    inset 0 0 0 3px #0c1012,
+    inset 0 0 0 4px rgba(74,82,88,.24),
+    0 10px 24px rgba(2,5,6,.72)!important;
+}
+html:root body[data-path][data-env-tier="1"] #boardShell #boardDivinity{
+  opacity:0!important;
+}
+html:root body[data-path][data-env-tier="1"] #boardShell .sacred-board-brackets{
+  opacity:0!important;
+}
+html:root body[data-path][data-env-tier="1"] #board .cell{
+  background:
+    radial-gradient(circle,rgba(130,142,148,.11) 2%,transparent 3% 20%,rgba(104,116,122,.07) 21% 22%,transparent 23%),
+    #080d0e!important;
+  box-shadow:inset 0 2px 5px rgba(2,5,6,.92),0 0 0 1px rgba(102,114,120,.16)!important;
+}
+
+/* Tier 2 (32–128, Gold): Antique gold-leaf frame accents awaken + warm lantern radiance */
+html:root body[data-path][data-env-tier="2"] #boardShell{
+  background:linear-gradient(132deg,#182f29 0%,#0e1f1e 48%,#132722 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.25px #D4AB5E,
+    inset 0 0 0 3px #12231F,
+    inset 0 0 0 4px #8B6E3D,
+    0 0 24px rgba(214,172,88,.18),
+    0 12px 30px rgba(2,5,5,.78)!important;
+}
+html:root body[data-path][data-env-tier="2"] #boardShell #boardDivinity{
+  opacity:.26!important;
+}
+
+/* Tier 3 (256–1024, Lord): Obsidian-indigo frame with luminous violet soulfire rim */
+html:root body[data-path][data-env-tier="3"] #boardShell{
+  background:linear-gradient(135deg,#18152d 0%,#0d0c1c 48%,#131227 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.4px rgba(182,142,248,.82),
+    inset 0 0 0 3px #110f24,
+    inset 0 0 0 4.25px rgba(114,82,182,.62),
+    0 0 28px rgba(148,104,236,.26),
+    0 14px 34px rgba(3,4,12,.82)!important;
+}
+html:root body[data-path][data-env-tier="3"] #boardShell #boardDivinity{
+  opacity:.38!important;
+}
+html:root body[data-path][data-env-tier="3"] #board .cell{
+  background:
+    radial-gradient(circle,rgba(176,138,244,.24) 2%,transparent 3% 19%,rgba(146,112,214,.14) 20% 21%,transparent 22%),
+    #090915!important;
+  box-shadow:inset 0 2px 5px rgba(3,4,12,.94),0 0 0 1px rgba(148,118,214,.22)!important;
+}
+
+/* Tier 4 (2048–8192, Sage–Monarch): Sovereign gold-and-emerald frame + corner seals */
+html:root body[data-path][data-env-tier="4"] #boardShell{
+  background:linear-gradient(130deg,#122d2a 0%,#0a1a1b 48%,#0f2626 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.5px #E8C57B,
+    inset 0 0 0 3px #0c201e,
+    inset 0 0 0 4.5px rgba(72,202,156,.64),
+    0 0 34px rgba(220,184,104,.24),
+    0 0 16px rgba(68,198,154,.18),
+    0 14px 36px rgba(2,6,8,.84)!important;
+}
+html:root body[data-path][data-env-tier="4"] #boardShell #boardDivinity{
+  opacity:.46!important;
+}
+
+/* Tier 5 (16384, Dreadgod): Smoldering blood-crimson edge tension */
+html:root body[data-path][data-env-tier="5"] #boardShell{
+  background:linear-gradient(135deg,#260c0f 0%,#140608 50%,#1d090c 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.6px rgba(232,64,72,.92),
+    inset 0 0 0 3.2px #160709,
+    inset 0 0 0 4.6px rgba(168,38,44,.70),
+    0 0 38px rgba(214,38,48,.32),
+    0 16px 38px rgba(6,2,3,.88)!important;
+  animation:ascDreadFramePulse 3.2s ease-in-out infinite;
+}
+html:root body[data-path][data-env-tier="5"] #board .cell{
+  background:
+    radial-gradient(circle,rgba(224,72,72,.26) 2%,transparent 3% 19%,rgba(168,52,52,.15) 20% 21%,transparent 22%),
+    #110607!important;
+  box-shadow:inset 0 2px 5px rgba(6,2,3,.95),0 0 0 1px rgba(188,62,62,.26)!important;
+}
+
+/* Tier 6 (32768–131072, Abidan–Reaper): Razor-sharp silver-white / pale-gold Way rim */
+html:root body[data-path][data-env-tier="6"] #boardShell{
+  background:linear-gradient(135deg,#0d1624 0%,#060a12 50%,#0a1220 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(242,248,255,.94),
+    inset 0 0 0 3px #080d17,
+    inset 0 0 0 4.5px rgba(245,213,142,.74),
+    0 0 42px rgba(196,224,255,.26),
+    0 0 18px rgba(245,213,142,.20),
+    0 16px 40px rgba(2,4,10,.90)!important;
+}
+html:root body[data-path][data-env-tier="6"] #board .cell{
+  background:
+    radial-gradient(circle,rgba(210,232,255,.22) 2%,transparent 3% 19%,rgba(245,213,142,.13) 20% 21%,transparent 22%),
+    #060a12!important;
+  box-shadow:inset 0 2px 5px rgba(2,4,9,.96),0 0 0 1px rgba(188,214,244,.22)!important;
+}
+
+@keyframes ascDreadFramePulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.06)}
+}
+
+/* Sovereign geometric corner seals inside #boardShell (light up on Tier 4–6) */
+.asc-corner-seals{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:12;
+  opacity:0;
+  transition:opacity .65s ease;
+}
+.asc-corner-seals svg{
+  position:absolute;
+  width:24px;height:24px;
+  overflow:visible;
+}
+.asc-corner-seals .seal-tl{top:4px;left:4px}
+.asc-corner-seals .seal-tr{top:4px;right:4px;transform:scaleX(-1)}
+.asc-corner-seals .seal-bl{bottom:4px;left:4px;transform:scaleY(-1)}
+.asc-corner-seals .seal-br{bottom:4px;right:4px;transform:scale(-1,-1)}
+body[data-env-tier="4"] .asc-corner-seals{opacity:.92;color:#E8C57B}
+body[data-env-tier="4"] .asc-corner-seals .seal-accent{stroke:#4AD2A2}
+body[data-env-tier="5"] .asc-corner-seals{opacity:.78;color:#E84850}
+body[data-env-tier="5"] .asc-corner-seals .seal-accent{stroke:#F5B87A}
+body[data-env-tier="6"] .asc-corner-seals{opacity:.96;color:#F2F8FF}
+body[data-env-tier="6"] .asc-corner-seals .seal-accent{stroke:#F5D58E}
+
+/* Board border swell on major breakthrough */
+#boardShell.asc-swell::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:20;
+  box-shadow:inset 0 0 0 2.5px var(--asc-swell-color,#F5D58E),inset 0 0 28px var(--asc-swell-glow,rgba(245,213,142,.42));
+  animation:ascBoardSwell 1.15s cubic-bezier(.18,.72,.24,1) forwards;
+}
+@keyframes ascBoardSwell{
+  0%{opacity:0}
+  20%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ---------- A2. Outer-Edge Ambient Particle Layer (#ascAmbientLayer) ---------- */
+#ascAmbientLayer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  overflow:hidden;
+  contain:strict;
+}
+body[data-env-tier="1"] #ascAmbientLayer,
+body:not(.game-active) #ascAmbientLayer{
+  display:none!important;
+}
+.asc-mote{
+  position:absolute;
+  bottom:-18px;
+  border-radius:50%;
+  opacity:0;
+  will-change:transform,opacity;
+  animation:ascMoteRise var(--m-dur,14s) linear var(--m-delay,0s) infinite;
+}
+@keyframes ascMoteRise{
+  0%{transform:translate3d(0,0,0) scale(.65);opacity:0}
+  14%{opacity:var(--m-alpha,.55)}
+  82%{opacity:var(--m-alpha,.48)}
+  100%{transform:translate3d(var(--m-dx,14px),-106vh,0) scale(1.08);opacity:0}
+}
+/* Tier 2: Warm drifting antique gold / lantern dust motes */
+body[data-env-tier="2"] .asc-mote{
+  background:radial-gradient(circle,#FFF2C6 0%,#E3B864 48%,rgba(227,184,100,0) 75%);
+  --m-alpha:.52;
+}
+/* Tier 3: Slow rising luminous violet soulfire wisps */
+body[data-env-tier="3"] .asc-mote{
+  background:radial-gradient(circle,#EFE2FF 0%,#A67AF2 46%,rgba(128,84,220,0) 76%);
+  border-radius:46% 54% 50% 50% / 64% 64% 36% 36%;
+  --m-alpha:.62;
+}
+/* Tier 4: Sovereign gold & emerald celestial Icon shimmer motes */
+body[data-env-tier="4"] .asc-mote{
+  background:radial-gradient(circle,#FFF8DF 0%,#E6C27A 42%,rgba(66,204,158,.32) 64%,rgba(66,204,158,0) 80%);
+  --m-alpha:.60;
+}
+/* Tier 5: Smoldering blood-crimson ash & ember motes */
+body[data-env-tier="5"] .asc-mote{
+  background:radial-gradient(circle,#FFD0B0 0%,#E84048 44%,rgba(180,24,32,0) 78%);
+  --m-alpha:.68;
+}
+/* Tier 6: Serene silver-white / pale-gold Way stardust */
+body[data-env-tier="6"] .asc-mote{
+  background:radial-gradient(circle,#FFFFFF 0%,#D8ECFF 42%,rgba(245,213,142,.35) 66%,rgba(200,224,255,0) 82%);
+  --m-alpha:.64;
+}
+
+/* ---------- B. Strict 1-to-17 Live Tile Aura & Rim Power Ladder ---------- */
+/* 2 Unsouled: matte humble charcoal rim, ZERO glow */
+html:root body[data-path] #board .tile[data-value="2"]{
+  box-shadow:none!important;
+}
+html:root body[data-path] #board .tile[data-value="2"] .tile-face::after{
+  box-shadow:inset 0 0 0 1px rgba(120,128,136,.36),inset 0 0 0 2px rgba(6,10,12,.58)!important;
+}
+/* 4 Copper: faint warm copper rim glint */
+html:root body[data-path] #board .tile[data-value="4"]{
+  box-shadow:0 0 5px rgba(196,120,76,.12)!important;
+}
+html:root body[data-path] #board .tile[data-value="4"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.2px rgba(202,126,82,.64),inset 0 0 0 2.2px rgba(10,8,8,.52)!important;
+}
+/* 8 Iron: forged steel-slate rim */
+html:root body[data-path] #board .tile[data-value="8"]{
+  box-shadow:0 0 7px rgba(154,174,196,.16)!important;
+}
+html:root body[data-path] #board .tile[data-value="8"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.25px rgba(170,186,204,.74),inset 0 0 0 2.3px rgba(8,12,16,.54)!important;
+}
+/* 16 Jade: clean emerald-jade spiritual sheen */
+html:root body[data-path] #board .tile[data-value="16"]{
+  box-shadow:0 0 10px rgba(72,196,146,.24)!important;
+}
+html:root body[data-path] #board .tile[data-value="16"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.35px rgba(84,206,156,.82),inset 0 0 0 2.4px rgba(5,16,14,.52),inset 0 0 7px rgba(72,196,146,.20)!important;
+}
+/* 32 Lowgold: subtle antique gold-leaf edge radiance */
+html:root body[data-path] #board .tile[data-value="32"]{
+  box-shadow:0 0 11px rgba(212,170,88,.26)!important;
+}
+html:root body[data-path] #board .tile[data-value="32"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.4px rgba(216,174,94,.86),inset 0 0 0 2.5px rgba(10,8,5,.52),inset 0 0 8px rgba(216,174,94,.20)!important;
+}
+/* 64 Highgold: blazing antique gold radiance */
+html:root body[data-path] #board .tile[data-value="64"]{
+  box-shadow:0 0 15px rgba(232,188,96,.38)!important;
+}
+html:root body[data-path] #board .tile[data-value="64"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.55px rgba(238,196,108,.94),inset 0 0 0 2.6px rgba(12,9,4,.54),inset 0 0 11px rgba(236,192,102,.30)!important;
+}
+/* 128 Truegold: dense perfected Truegold radiance */
+html:root body[data-path] #board .tile[data-value="128"]{
+  box-shadow:0 0 0 1px rgba(248,214,130,.58),0 0 19px rgba(244,202,106,.48)!important;
+}
+html:root body[data-path] #board .tile[data-value="128"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.7px rgba(250,218,138,.98),inset 0 0 0 2.8px rgba(14,10,4,.56),inset 0 0 14px rgba(248,208,116,.38)!important;
+}
+/* 256 Underlord: luminous violet-indigo soulfire edge pulse */
+html:root body[data-path] #board .tile[data-value="256"]{
+  box-shadow:0 0 0 1px rgba(164,126,236,.52),0 0 16px rgba(148,104,232,.40)!important;
+  animation:ascAuraPulseSoft 3.0s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="256"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.55px rgba(172,134,242,.92),inset 0 0 0 2.6px rgba(10,8,20,.56),inset 0 0 11px rgba(154,112,238,.32)!important;
+}
+/* 512 Overlord: deeper violet soulfire edge pulse */
+html:root body[data-path] #board .tile[data-value="512"]{
+  box-shadow:0 0 0 1px rgba(182,142,248,.64),0 0 20px rgba(164,118,244,.48)!important;
+  animation:ascAuraPulseMed 2.6s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="512"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.65px rgba(192,152,255,.96),inset 0 0 0 2.7px rgba(10,8,22,.56),inset 0 0 14px rgba(170,126,248,.40)!important;
+}
+/* 1024 Archlord: crowning violet-gold soulfire edge pulse */
+html:root body[data-path] #board .tile[data-value="1024"]{
+  box-shadow:0 0 0 1.2px rgba(206,168,255,.76),0 0 24px rgba(182,134,255,.54)!important;
+  animation:ascAuraPulseStrong 2.3s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="1024"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.75px rgba(216,182,255,.98),inset 0 0 0 2.8px rgba(12,8,24,.56),inset 0 0 16px rgba(192,148,255,.46)!important;
+}
+/* 2048 Sage: midnight celestial shimmer */
+html:root body[data-path] #board .tile[data-value="2048"]{
+  box-shadow:0 0 0 1.25px rgba(142,196,255,.78),0 0 22px rgba(96,158,244,.48),0 0 8px rgba(240,210,136,.32)!important;
+  animation:ascAuraPulseMed 2.8s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="2048"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.7px rgba(164,210,255,.96),inset 0 0 0 2.8px rgba(8,14,26,.58),inset 0 0 15px rgba(124,182,255,.42)!important;
+}
+/* 4096 Herald: cyan-jade spirit aura */
+html:root body[data-path] #board .tile[data-value="4096"]{
+  box-shadow:0 0 0 1.25px rgba(96,232,216,.80),0 0 24px rgba(72,218,200,.50)!important;
+  animation:ascAuraPulseMed 2.5s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="4096"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.75px rgba(124,242,226,.98),inset 0 0 0 2.8px rgba(5,18,18,.58),inset 0 0 16px rgba(84,228,210,.44)!important;
+}
+/* 8192 Monarch: regal emerald-gold sovereign aura */
+html:root body[data-path] #board .tile[data-value="8192"]{
+  box-shadow:0 0 0 1.4px rgba(245,213,136,.88),0 0 26px rgba(232,192,102,.52),0 0 14px rgba(68,208,158,.36)!important;
+  animation:ascAuraPulseStrong 2.4s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="8192"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.85px #F5D58E,inset 0 0 0 3px rgba(10,24,18,.62),inset 0 0 18px rgba(78,214,162,.42)!important;
+}
+/* 16384 Dreadgod: pulsing blood-crimson dread rim */
+html:root body[data-path] #board .tile[data-value="16384"]{
+  box-shadow:0 0 0 1.5px rgba(236,64,72,.94),0 0 28px rgba(220,38,48,.62)!important;
+  animation:ascDreadTilePulse 2.0s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="16384"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.9px rgba(246,82,88,.98),inset 0 0 0 3px rgba(22,4,6,.66),inset 0 0 18px rgba(226,44,54,.50)!important;
+}
+/* 32768 Abidan: cosmic silver-blue radiance */
+html:root body[data-path] #board .tile[data-value="32768"]{
+  box-shadow:0 0 0 1.45px rgba(206,232,255,.92),0 0 26px rgba(164,210,255,.56)!important;
+  animation:ascAuraPulseMed 2.6s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="32768"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.85px rgba(224,242,255,.98),inset 0 0 0 3px rgba(6,12,24,.62),inset 0 0 16px rgba(176,218,255,.46)!important;
+}
+/* 65536 Judge: divine geometric gold-white gleam */
+html:root body[data-path] #board .tile[data-value="65536"]{
+  box-shadow:0 0 0 1.55px rgba(255,244,206,.95),0 0 28px rgba(248,224,152,.60)!important;
+  animation:ascAuraPulseStrong 2.4s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="65536"] .tile-face::after{
+  box-shadow:inset 0 0 0 1.9px #FFF4CE,inset 0 0 0 3.1px rgba(14,12,6,.62),inset 0 0 18px rgba(255,232,164,.50)!important;
+}
+/* 131072 Reaper: razor-sharp ivory/gold void-cut rim — unmistakably distinct from empty slots on OLED */
+html:root body[data-path] #board .tile[data-value="131072"]{
+  box-shadow:
+    0 0 0 1.75px rgba(255,250,236,.96),
+    0 0 0 3px rgba(245,213,142,.42),
+    0 0 26px rgba(245,213,142,.56),
+    0 0 10px rgba(255,252,242,.44)!important;
+  animation:ascAuraPulseStrong 2.2s ease-in-out infinite;
+}
+html:root body[data-path] #board .tile[data-value="131072"] .tile-face::after{
+  box-shadow:
+    inset 0 0 0 1.95px #FFFBF0,
+    inset 0 0 0 3.2px #070B12,
+    inset 0 0 0 4.2px rgba(245,213,142,.86),
+    inset 0 0 16px rgba(245,213,142,.38)!important;
+}
+
+@keyframes ascAuraPulseSoft{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.045)}
+}
+@keyframes ascAuraPulseMed{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.07)}
+}
+@keyframes ascAuraPulseStrong{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.095)}
+}
+@keyframes ascDreadTilePulse{
+  0%,100%{filter:brightness(1) saturate(1)}
+  50%{filter:brightness(1.10) saturate(1.14)}
+}
+
+/* ---------- C. Escalating Merge Impact FX Layer (.asc-merge-layer) ---------- */
+.asc-merge-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:18;
+  overflow:visible;
+}
+.asc-fx-ring,
+.asc-fx-geo,
+.asc-fx-slash,
+.asc-fx-spark{
+  position:absolute;
+  top:0;left:0;
+  opacity:0;
+  pointer-events:none;
+  will-change:transform,opacity;
+}
+.asc-fx-ring{
+  border-radius:50%;
+  border:2px solid var(--fx-color,#E3BE7F);
+  box-shadow:0 0 14px var(--fx-glow,rgba(227,190,127,.45));
+}
+.asc-fx-geo{
+  border-radius:4px;
+  border:1.75px solid var(--fx-color,#E8C57B);
+  box-shadow:0 0 14px var(--fx-glow,rgba(74,210,162,.42)),inset 0 0 10px var(--fx-glow,rgba(232,197,123,.26));
+}
+.asc-fx-slash{
+  height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(255,250,236,0) 0%,#FFFBF0 38%,#F5D58E 52%,#FFFBF0 66%,rgba(255,250,236,0) 100%);
+  box-shadow:0 0 16px rgba(255,248,224,.90),0 0 6px #FFFBF0;
+}
+.asc-fx-spark{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--fx-color,#F5D58E);
+  box-shadow:0 0 8px var(--fx-glow,rgba(245,213,142,.8));
+}
+
+/* ---------- D. Non-Blocking Calligraphic Breakthrough Banner (#ascBreakthrough) ---------- */
+#ascBreakthrough{
+  position:fixed;
+  left:50%;
+  top:12px;
+  transform:translate3d(-50%,0,0);
+  pointer-events:none!important;
+  user-select:none;
+  z-index:65;
+  opacity:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-width:190px;
+  max-width:min(90vw,420px);
+  padding:7px 18px;
+  border-radius:6px;
+  border:1px solid rgba(195,155,84,.62);
+  background:linear-gradient(180deg,rgba(8,22,22,.94),rgba(5,14,15,.96));
+  box-shadow:0 8px 26px rgba(2,6,6,.76),inset 0 1px 0 rgba(255,244,218,.18);
+  will-change:transform,opacity;
+}
+#ascBreakthrough[hidden]{display:none!important}
+#ascBreakthrough .asc-bt-kicker{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:#D9B572;
+  line-height:1.15;
+}
+#ascBreakthrough .asc-bt-rank{
+  font-family:var(--s2048-ig-serif);
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#FFF6E2;
+  text-shadow:0 1px 3px rgba(2,6,6,.95);
+  line-height:1.15;
+  margin-top:2px;
+}
+#ascBreakthrough .asc-bt-rule{
+  width:64%;
+  height:1px;
+  margin-top:4px;
+  background:linear-gradient(90deg,transparent,rgba(232,197,123,.85),transparent);
+  display:none;
+}
+#ascBreakthrough[data-major="true"]{
+  padding:10px 26px 11px;
+  border-width:1.4px;
+  border-color:var(--asc-bt-border,#E8C57B);
+  box-shadow:
+    0 12px 34px rgba(2,6,6,.84),
+    0 0 26px var(--asc-bt-glow,rgba(232,197,123,.34)),
+    inset 0 1px 0 rgba(255,248,224,.28);
+}
+#ascBreakthrough[data-major="true"] .asc-bt-kicker{
+  font-size:10.5px;
+  color:var(--asc-bt-accent,#F5D58E);
+}
+#ascBreakthrough[data-major="true"] .asc-bt-rank{
+  font-size:21px;
+  letter-spacing:.10em;
+}
+#ascBreakthrough[data-major="true"] .asc-bt-rule{
+  display:block;
+}
+
+/* ---------- E. Reduced Motion Support ---------- */
+@media(prefers-reduced-motion:reduce){
+  #ascAmbientLayer{display:none!important}
+  html:root body[data-path] #boardShell,
+  html:root body[data-path] #board .tile{
+    animation:none!important;
+    transition:none!important;
+  }
+  #boardShell.asc-swell::after{
+    animation:none!important;
+    opacity:0!important;
+  }
+  .asc-corner-seals{transition:none!important}
+}
+/* ===== end layer: s2048-v55-13-ascension-escalation ===== */
+
 
 </style>
 </head>
@@ -8186,6 +8699,7 @@ html:root body[data-path] .collection-item.locked::after{
   <audio id="phoenixOrchestra" data-src="audio/phoenix-orchestra.ogg" preload="none"></audio>
   <audio id="fireflames" data-src="audio/fireflames.ogg" preload="none"></audio>
   <audio id="neonWarlordsFinal" data-src="audio/neon-warlords-final.ogg" preload="none"></audio>
+  <script src="android-bridge.js"></script>
 <script>const PALETTE=Object.freeze({"ink-950":{"hex":"#06080b","rgb":"6,8,11"},"ink-900":{"hex":"#090c11","rgb":"9,12,17"},"ink-850":{"hex":"#12151b","rgb":"18,21,27"},"ink-800":{"hex":"#1a1d24","rgb":"26,29,36"},"ink-700":{"hex":"#262932","rgb":"38,41,50"},"stone-500":{"hex":"#3a3d48","rgb":"58,61,72"},"stone-400":{"hex":"#5d6069","rgb":"93,96,105"},"stone-300":{"hex":"#85878e","rgb":"133,135,142"},"stone-200":{"hex":"#b0b1b6","rgb":"176,177,182"},"stone-100":{"hex":"#dcdcde","rgb":"220,220,222"},"gold-100":{"hex":"#f5e9d4","rgb":"245,233,212"},"gold-300":{"hex":"#e7c994","rgb":"231,201,148"},"gold-500":{"hex":"#b09a73","rgb":"176,154,115"},"gold-700":{"hex":"#7c6e55","rgb":"124,110,85"},"gold-900":{"hex":"#403b32","rgb":"64,59,50"},"ember-100":{"hex":"#ffcbb9","rgb":"255,203,185"},"ember-hi":{"hex":"#ff8b63","rgb":"255,139,99"},"ember-lo":{"hex":"#b44942","rgb":"180,73,66"},"ember-900":{"hex":"#4d2425","rgb":"77,36,37"},"pure-50":{"hex":"#ddf7ff","rgb":"221,247,255"},"pure-hi":{"hex":"#b4edff","rgb":"180,237,255"},"pure-mid":{"hex":"#82bcd5","rgb":"130,188,213"},"pure-lo":{"hex":"#518aab","rgb":"81,138,171"},"pure-900":{"hex":"#243c4c","rgb":"36,60,76"},"dross-100":{"hex":"#e9d7ff","rgb":"233,215,255"},"dross-hi":{"hex":"#c79bff","rgb":"199,155,255"},"dross-mid":{"hex":"#a076c8","rgb":"160,118,200"},"dross-lo":{"hex":"#785092","rgb":"120,80,146"},"dross-600":{"hex":"#5c3f72","rgb":"92,63,114"},"dross-900":{"hex":"#332642","rgb":"51,38,66"}});
 
 const ART_URIS = {"2":"art/tile-2.webp","4":"art/tile-4.webp","8":"art/tile-8.webp","16":"art/tile-16.webp","32":"art/tile-32.webp","64":"art/tile-64.webp","128":"art/tile-128.webp","256":"art/tile-256.webp","512":"art/tile-512.webp","1024":"art/tile-1024.webp","2048":"art/tile-2048.webp","4096":"art/tile-4096.webp","8192":"art/tile-8192.webp","16384":"art/tile-16384.webp","32768":"art/tile-32768.webp","65536":"art/tile-65536.webp","131072":"art/tile-131072.webp"};
@@ -9732,6 +10246,7 @@ function emptyBoard() {
 
   function showAscensionSplash(stage,value,newlyManifested){
     if(!ascensionSplash||document.hidden||!gameScreen.classList.contains('active'))return;
+    window.SacredAscension?.clearBreakthrough();
     hideAdvancementSplash();const version=splashVersion,theme=visualTheme(stage);
     if(ascensionSplash.parentElement!==document.body)document.body.append(ascensionSplash);
     ascensionSplash.className='ascension-splash bounded-splash epic-rank';ascensionSplash.style.setProperty('--asc-rank-rgb',theme.rgb);ascensionSplash.style.setProperty('--asc-rim-rgb',theme.rim);
@@ -9818,7 +10333,7 @@ function emptyBoard() {
     }
     function settle(){fade?.cancel();fade=null;fields.forEach((el,i)=>el.style.opacity=i===front?'1':'0');}
     function clearNotice(){clearTimeout(noticeTimer);noticeTimer=0;reveal?.cancel();reveal=null;notice.hidden=true;notice.style.opacity='0';}
-    function clearTransient(){clearNotice();ripple?.cancel();ripple=null;settle();}
+    function clearTransient(){clearNotice();window.SacredAscension?.clearBreakthrough();ripple?.cancel();ripple=null;settle();}
     function paint(rank,animate){
       settle();
       const back=front;front=1-front;const next=fields[front];configure(next,rank);
@@ -9828,7 +10343,7 @@ function emptyBoard() {
       const t=treatments[VALUES.indexOf(rank)];
       root.style.setProperty('--atmosphere-rgb',t[3]);notice.style.setProperty('--atmosphere-rgb',t[3]);
       const ek=envKeyFor(rank);
-      root.dataset.rank=String(rank);root.dataset.env=ek;root.dataset.treatment=t[0];document.body.dataset.advancement=String(rank);document.body.dataset.env=ek;
+      root.dataset.rank=String(rank);root.dataset.env=ek;root.dataset.treatment=t[0];document.body.dataset.advancement=String(rank);document.body.dataset.env=ek;const _et=Number(ek.slice(-1))||1;document.body.dataset.envTier=String(_et);if(boardShell)boardShell.dataset.envTier=String(_et);window.SacredAscension?.syncTier(_et,rank);
       sparks.forEach((el,i)=>el.hidden=i>=t[6]);
       next.style.opacity='1';
       if(animate&&!motion.matches&&!idle&&!document.hidden){
@@ -9870,6 +10385,7 @@ function emptyBoard() {
       highest=next; // Commit history before presentation, even if hidden/idle.
       const visible=!idle&&!document.hidden&&gameScreen.classList.contains('active')&&!document.body.classList.contains('fx-idle');
       paint(next,visible);
+      if(visible&&!dross.ultra)window.SacredAscension?.breakthrough(next);
     }
     function reset(){clearTransient();highest=2;ready=false;paint(2,false);}
     function sleep(){idle=true;root.dataset.idle='true';clearTransient();}
@@ -11354,7 +11870,7 @@ function animateSlides(moves) {
   function reactToMerge(value) {LevelEffects.merge(value);notePerformanceActivity(400);
     const t = tilePool.find(x => !x.hidden && +x.dataset.value === value && mergedCells.has(x.dataset.row + ',' + x.dataset.col))
            || tilePool.find(x => !x.hidden && +x.dataset.value === value);
-    if (t && window.SacredVfx5511) window.SacredVfx5511.TileMergeBurst.playAtTile(t, value, { ultra: dross.ultra });
+    if (t && window.SacredAscension) window.SacredAscension.mergeImpact(t, value, { ultra: dross.ultra }); else if (t && window.SacredVfx5511) window.SacredVfx5511.TileMergeBurst.playAtTile(t, value, { ultra: dross.ultra });
   }
 
 
@@ -12448,6 +12964,449 @@ function animateSlides(moves) {
   }
 
   window.SacredVfx5511 = { TileMergeBurst, RankUpFlourish, AmbientMadraFlow, SurielRedemptionFX };
+})();
+
+/* ============================================================================
+   SACRED 2048 — Full Ascension Escalation Engine (v55.13 Preview)
+   1. 6-tier escalating board frame + outer-edge ambient particles (zero on Tier 1)
+   2. Tier-weighted 60fps merge impacts (quiet ink-tap -> gold -> soulfire+settle -> celestial -> dread/way)
+   3. Per-run non-blocking calligraphic breakthrough reveals + escalating WebAudio chime
+   Zero gameplay, scoring, PRNG, progression, or save changes.
+   ============================================================================ */
+(function initSacredAscension() {
+  if (window.SacredAscension) return;
+
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isReduced = () => Boolean(REDUCED && REDUCED.matches);
+  const isIdle = () => document.hidden || document.body.classList.contains('fx-idle');
+
+  const ASC_RANK_NAMES = {
+    2:'Unsouled', 4:'Copper', 8:'Iron', 16:'Jade',
+    32:'Lowgold', 64:'Highgold', 128:'Truegold',
+    256:'Underlord', 512:'Overlord', 1024:'Archlord',
+    2048:'Sage', 4096:'Herald', 8192:'Monarch',
+    16384:'Dreadgod', 32768:'Abidan', 65536:'Judge', 131072:'Reaper'
+  };
+  let ascAudioCtx = null;
+  function getAscAudio() {
+    try {
+      if (localStorage.getItem('sacred2048Sfx') === '0') return null;
+      if (!ascAudioCtx) ascAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ascAudioCtx.state === 'suspended') ascAudioCtx.resume().catch(() => {});
+      return ascAudioCtx.state === 'running' ? ascAudioCtx : null;
+    } catch (_) { return null; }
+  }
+
+  const MAJOR_REALMS = {
+    32:     { kicker: 'GOLD REALM · AWAKENED',      border: '#E3BE7F', accent: '#F5D58E', glow: 'rgba(227,190,127,.36)', chord: [392.00, 493.88, 587.33] },
+    256:    { kicker: 'LORD REALM · SOULFIRE',      border: '#B890FA', accent: '#D8BEFF', glow: 'rgba(164,118,244,.42)', chord: [293.66, 440.00, 587.33, 659.25] },
+    2048:   { kicker: 'CELESTIAL ICON · SAGE',      border: '#98CAFF', accent: '#D8ECFF', glow: 'rgba(124,182,255,.42)', chord: [329.63, 493.88, 659.25, 783.99] },
+    8192:   { kicker: 'SOVEREIGN · MONARCH',        border: '#F5D58E', accent: '#6CE2B4', glow: 'rgba(245,213,142,.46)', chord: [261.63, 392.00, 523.25, 659.25, 783.99] },
+    16384:  { kicker: 'CALAMITY · DREADGOD',        border: '#F04E56', accent: '#FFB4A2', glow: 'rgba(226,44,54,.52)',   chord: [146.83, 220.00, 293.66, 349.23] },
+    32768:  { kicker: 'THE WAY · ABIDAN',           border: '#D4EAFF', accent: '#FFF4CE', glow: 'rgba(196,226,255,.48)', chord: [392.00, 587.33, 783.99, 987.77] },
+    131072: { kicker: 'HIGHEST AUTHORITY · REAPER', border: '#FFFBF0', accent: '#F5D58E', glow: 'rgba(245,213,142,.58)', chord: [220.00, 329.63, 440.00, 659.25, 880.00] }
+  };
+
+  let currentTier = 1;
+  let ambientLayer = null;
+  let cornerSeals = null;
+  let mergeLayer = null;
+  let mergeSlots = [];
+  let mergeCursor = 0;
+  let btEl = null, btKicker = null, btRank = null, btTimer = 0, btAnim = null;
+
+  function ensureAmbient() {
+    if (ambientLayer && ambientLayer.parentNode) return;
+    const host = document.getElementById('motionScope') || document.body;
+    ambientLayer = document.createElement('div');
+    ambientLayer.id = 'ascAmbientLayer';
+    ambientLayer.setAttribute('aria-hidden', 'true');
+    // Strictly outer left/right edges so tiles are never obscured
+    const specs = [
+      { left: '2.5%',  sz: 7,  dur: '13s', delay: '-2s',  dx: '14px'  },
+      { left: '5.5%',  sz: 10, dur: '17s', delay: '-8s',  dx: '-10px' },
+      { left: '9.0%',  sz: 6,  dur: '15s', delay: '-12s', dx: '12px'  },
+      { left: '12.5%', sz: 8,  dur: '19s', delay: '-5s',  dx: '-12px' },
+      { left: '16.0%', sz: 5,  dur: '14s', delay: '-10s', dx: '9px'   },
+      { left: '84.0%', sz: 5,  dur: '15s', delay: '-4s',  dx: '-9px'  },
+      { left: '87.5%', sz: 8,  dur: '18s', delay: '-11s', dx: '12px'  },
+      { left: '91.0%', sz: 6,  dur: '14s', delay: '-6s',  dx: '-12px' },
+      { left: '94.5%', sz: 10, dur: '16s', delay: '-1s',  dx: '10px'  },
+      { left: '97.5%', sz: 7,  dur: '13s', delay: '-9s',  dx: '-14px' }
+    ];
+    for (const s of specs) {
+      const m = document.createElement('i');
+      m.className = 'asc-mote';
+      m.style.left = s.left;
+      m.style.width = s.sz + 'px';
+      m.style.height = s.sz + 'px';
+      m.style.setProperty('--m-dur', s.dur);
+      m.style.setProperty('--m-delay', s.delay);
+      m.style.setProperty('--m-dx', s.dx);
+      ambientLayer.appendChild(m);
+    }
+    host.appendChild(ambientLayer);
+  }
+
+  function ensureCornerSeals() {
+    const shell = document.getElementById('boardShell');
+    if (!shell) return;
+    if (cornerSeals && cornerSeals.parentNode === shell) return;
+    cornerSeals = document.createElement('div');
+    cornerSeals.className = 'asc-corner-seals';
+    cornerSeals.setAttribute('aria-hidden', 'true');
+    const sealSvg = (cls) =>
+      '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none">' +
+      '<path d="M2 14V2h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>' +
+      '<path class="seal-accent" d="M5.5 11.5V5.5h6" stroke="currentColor" stroke-width="1.15" stroke-opacity=".82"/>' +
+      '<rect x="4.5" y="4.5" width="3" height="3" transform="rotate(45 6 6)" fill="currentColor" fill-opacity=".85"/>' +
+      '</svg>';
+    cornerSeals.innerHTML = sealSvg('seal-tl') + sealSvg('seal-tr') + sealSvg('seal-bl') + sealSvg('seal-br');
+    shell.appendChild(cornerSeals);
+  }
+
+  function syncTier(tier, _rank) {
+    currentTier = Math.max(1, Math.min(6, Number(tier) || 1));
+    document.body.dataset.envTier = String(currentTier);
+    const shell = document.getElementById('boardShell');
+    if (shell) shell.dataset.envTier = String(currentTier);
+    ensureAmbient();
+    ensureCornerSeals();
+  }
+
+  function ensureMergeLayer() {
+    const board = document.getElementById('board');
+    if (!board) return false;
+    if (mergeLayer && mergeLayer.parentNode === board) return true;
+    mergeLayer = document.createElement('div');
+    mergeLayer.className = 'asc-merge-layer';
+    mergeLayer.setAttribute('aria-hidden', 'true');
+    mergeSlots = [];
+    for (let i = 0; i < 4; i++) {
+      const ring = document.createElement('i');
+      ring.className = 'asc-fx-ring';
+      const geo = document.createElement('i');
+      geo.className = 'asc-fx-geo';
+      const slash = document.createElement('i');
+      slash.className = 'asc-fx-slash';
+      const sparks = [];
+      for (let s = 0; s < 6; s++) {
+        const sp = document.createElement('i');
+        sp.className = 'asc-fx-spark';
+        mergeLayer.appendChild(sp);
+        sparks.push(sp);
+      }
+      mergeLayer.append(ring, geo, slash);
+      mergeSlots.push({ ring, geo, slash, sparks });
+    }
+    board.appendChild(mergeLayer);
+    return true;
+  }
+
+  function runAnim(el, frames, duration, easing = 'cubic-bezier(.18,.72,.24,1)') {
+    if (!el || typeof el.animate !== 'function') return;
+    if (el._ascAnim) { try { el._ascAnim.cancel(); } catch (_) {} }
+    const a = el.animate(frames, { duration, easing, fill: 'none' });
+    el._ascAnim = a;
+    a.finished.then(() => { if (el._ascAnim === a) el._ascAnim = null; }, () => {});
+  }
+
+  function boardMicroSettle(px) {
+    if (isReduced()) return;
+    const shell = document.getElementById('boardShell');
+    if (!shell || typeof shell.animate !== 'function') return;
+    runAnim(shell, [
+      { transform: 'translate3d(0,0,0)' },
+      { transform: 'translate3d(0,' + px + 'px,0)' },
+      { transform: 'translate3d(0,0,0)' }
+    ], 135, 'cubic-bezier(.22,.68,.35,1)');
+  }
+
+  function mergeImpact(tileEl, value, opts = {}) {
+    if (!tileEl || isIdle() || !ensureMergeLayer()) return;
+    const v = Number(value) || Number(tileEl.dataset.value) || 2;
+    const cx = tileEl.offsetLeft + tileEl.offsetWidth * 0.5;
+    const cy = tileEl.offsetTop + tileEl.offsetHeight * 0.5;
+    const size = Math.min(tileEl.offsetWidth, tileEl.offsetHeight) || 88;
+    const slot = mergeSlots[mergeCursor++ % mergeSlots.length];
+
+    // Reduced-motion path: clean subtle opacity pulse only (no bursts, shockwaves, or settle)
+    if (isReduced()) {
+      const rSize = Math.round(size * 0.96);
+      slot.ring.style.width = rSize + 'px';
+      slot.ring.style.height = rSize + 'px';
+      slot.ring.style.setProperty('--fx-color', v >= 256 ? '#E3BE7F' : 'rgba(180,190,198,.55)');
+      slot.ring.style.setProperty('--fx-glow', 'transparent');
+      const rx = cx - rSize / 2, ry = cy - rSize / 2;
+      runAnim(slot.ring, [
+        { opacity: 0.45, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1)' }
+      ], 140, 'ease-out');
+      return;
+    }
+
+    const ultra = Boolean(opts && opts.ultra);
+    const rSize = Math.round(size * 1.08);
+    const rx = cx - rSize / 2, ry = cy - rSize / 2;
+    slot.ring.style.width = rSize + 'px';
+    slot.ring.style.height = rSize + 'px';
+
+    if (ultra) {
+      slot.ring.style.setProperty('--fx-color', v >= 256 ? '#D8BEFF' : '#E3BE7F');
+      slot.ring.style.setProperty('--fx-glow', 'rgba(227,190,127,.35)');
+      runAnim(slot.ring, [
+        { opacity: 0.65, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.62)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.12)' }
+      ], 85, 'ease-out');
+      return;
+    }
+
+    // Tier 1 (2–16): Quiet crisp ink-tap
+    if (v <= 16) {
+      const col = v === 16 ? 'rgba(84,206,156,.62)' : v === 8 ? 'rgba(170,186,204,.46)' : v === 4 ? 'rgba(202,126,82,.44)' : 'rgba(140,148,156,.34)';
+      slot.ring.style.setProperty('--fx-color', col);
+      slot.ring.style.setProperty('--fx-glow', 'transparent');
+      runAnim(slot.ring, [
+        { opacity: 0.62, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.76)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.06)' }
+      ], 170, 'ease-out');
+      return;
+    }
+
+    // Tier 2 (32–128): Warm golden brush-flash + small gold sparks
+    if (v <= 128) {
+      slot.ring.style.setProperty('--fx-color', '#F2CB78');
+      slot.ring.style.setProperty('--fx-glow', 'rgba(242,203,120,.52)');
+      runAnim(slot.ring, [
+        { opacity: 0.88, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.58)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.24)' }
+      ], 250);
+      const count = v === 128 ? 6 : 4;
+      const dist = size * (v === 128 ? 0.66 : 0.54);
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + 0.35;
+        const sp = slot.sparks[i];
+        sp.style.setProperty('--fx-color', '#F8DC96');
+        sp.style.setProperty('--fx-glow', 'rgba(245,213,142,.85)');
+        runAnim(sp, [
+          { opacity: 0.95, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1)' },
+          { opacity: 0,    transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * dist) + 'px,' + (cy - 2.5 + Math.sin(ang) * dist) + 'px,0) scale(.25)' }
+        ], 290, 'cubic-bezier(.16,.78,.28,1)');
+      }
+      return;
+    }
+
+    // Tier 3 (256–1024): Deep violet soulfire ring + 1.5px tactile board settle
+    if (v <= 1024) {
+      slot.ring.style.setProperty('--fx-color', '#B890FA');
+      slot.ring.style.setProperty('--fx-glow', 'rgba(156,108,244,.65)');
+      runAnim(slot.ring, [
+        { opacity: 0.94, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.52)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.36)' }
+      ], 310);
+      boardMicroSettle(v >= 512 ? 1.8 : 1.3);
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI * 2 * i) / 6;
+        const sp = slot.sparks[i];
+        sp.style.setProperty('--fx-color', '#DFCAFF');
+        sp.style.setProperty('--fx-glow', 'rgba(164,118,244,.90)');
+        runAnim(sp, [
+          { opacity: 0.95, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1.05)' },
+          { opacity: 0,    transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * size * 0.72) + 'px,' + (cy - 2.5 + Math.sin(ang) * size * 0.72) + 'px,0) scale(.2)' }
+        ], 340);
+      }
+      return;
+    }
+
+    // Tier 4 (2048–8192): Geometric celestial ripple (expanding rotated square gold-emerald)
+    if (v <= 8192) {
+      const gSize = Math.round(size * 0.94);
+      const gx = cx - gSize / 2, gy = cy - gSize / 2;
+      slot.geo.style.width = gSize + 'px';
+      slot.geo.style.height = gSize + 'px';
+      slot.geo.style.setProperty('--fx-color', v === 8192 ? '#F5D58E' : v === 4096 ? '#6CE8D6' : '#9ACAFF');
+      slot.geo.style.setProperty('--fx-glow', v === 8192 ? 'rgba(72,212,160,.55)' : 'rgba(132,192,255,.52)');
+      runAnim(slot.geo, [
+        { opacity: 0.95, transform: 'translate3d(' + gx + 'px,' + gy + 'px,0) rotate(12deg) scale(.55)' },
+        { opacity: 0,    transform: 'translate3d(' + gx + 'px,' + gy + 'px,0) rotate(57deg) scale(1.46)' }
+      ], 380);
+      slot.ring.style.setProperty('--fx-color', '#E8C57B');
+      slot.ring.style.setProperty('--fx-glow', 'rgba(232,197,123,.48)');
+      runAnim(slot.ring, [
+        { opacity: 0.80, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.60)' },
+        { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.42)' }
+      ], 360);
+      boardMicroSettle(1.8);
+      return;
+    }
+
+    // Tier 5 (16384): Mythic blood-crimson shockwave + ember sparks + 2px settle
+    if (v === 16384) {
+      slot.ring.style.setProperty('--fx-color', '#F24850');
+      slot.ring.style.setProperty('--fx-glow', 'rgba(226,38,48,.78)');
+      runAnim(slot.ring, [
+        { opacity: 1, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.48)' },
+        { opacity: 0, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.62)' }
+      ], 420);
+      boardMicroSettle(2.2);
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI * 2 * i) / 6 + 0.25;
+        const sp = slot.sparks[i];
+        sp.style.setProperty('--fx-color', '#FFB8A0');
+        sp.style.setProperty('--fx-glow', 'rgba(236,52,58,.95)');
+        runAnim(sp, [
+          { opacity: 1, transform: 'translate3d(' + (cx - 2.5) + 'px,' + (cy - 2.5) + 'px,0) scale(1.25)' },
+          { opacity: 0, transform: 'translate3d(' + (cx - 2.5 + Math.cos(ang) * size * 0.90) + 'px,' + (cy - 2.5 + Math.sin(ang) * size * 0.90) + 'px,0) scale(.2)' }
+        ], 400);
+      }
+      return;
+    }
+
+    // Tier 6 (32768–131072): Cutting stroke of ivory-gold light + crisp Way ring
+    const sWidth = Math.round(size * 1.95);
+    slot.slash.style.width = sWidth + 'px';
+    const sx = cx - sWidth / 2, sy = cy - 1.5;
+    runAnim(slot.slash, [
+      { opacity: 0, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(.15)' },
+      { opacity: 1, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(1.08)', offset: 0.26 },
+      { opacity: 0, transform: 'translate3d(' + sx + 'px,' + sy + 'px,0) rotate(-32deg) scaleX(1.32)' }
+    ], 380);
+    slot.ring.style.setProperty('--fx-color', '#FFFBF0');
+    slot.ring.style.setProperty('--fx-glow', 'rgba(245,213,142,.72)');
+    runAnim(slot.ring, [
+      { opacity: 0.96, transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(.54)' },
+      { opacity: 0,    transform: 'translate3d(' + rx + 'px,' + ry + 'px,0) scale(1.56)' }
+    ], 400);
+    boardMicroSettle(2.0);
+  }
+
+  function playBreakthroughChime(rank, majorCfg) {
+    try {
+      const ctx = getAscAudio();
+      if (!ctx) return;
+      const freqs = majorCfg ? majorCfg.chord : [440, 554.37];
+      const baseGain = majorCfg ? 0.042 : 0.022;
+      const now = ctx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = rank >= 16384 && idx === 0 ? 'triangle' : 'sine';
+        const t0 = now + idx * (majorCfg ? 0.055 : 0.035);
+        const dur = majorCfg ? 0.58 : 0.24;
+        osc.frequency.setValueAtTime(f, t0);
+        amp.gain.setValueAtTime(0.0001, t0);
+        amp.gain.exponentialRampToValueAtTime(Math.max(0.008, baseGain - idx * 0.004), t0 + 0.018);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(amp).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  function ensureBreakthrough() {
+    if (btEl && btEl.parentNode) return;
+    btEl = document.createElement('div');
+    btEl.id = 'ascBreakthrough';
+    btEl.hidden = true;
+    btEl.setAttribute('role', 'status');
+    btEl.setAttribute('aria-live', 'polite');
+    btEl.setAttribute('aria-atomic', 'true');
+    btKicker = document.createElement('span');
+    btKicker.className = 'asc-bt-kicker';
+    btRank = document.createElement('strong');
+    btRank.className = 'asc-bt-rank';
+    const rule = document.createElement('span');
+    rule.className = 'asc-bt-rule';
+    btEl.append(btKicker, btRank, rule);
+    document.body.appendChild(btEl);
+  }
+
+  function clearBreakthrough() {
+    clearTimeout(btTimer);
+    btTimer = 0;
+    if (btAnim) { try { btAnim.cancel(); } catch (_) {} btAnim = null; }
+    if (btEl) { btEl.hidden = true; btEl.style.opacity = '0'; }
+    const shell = document.getElementById('boardShell');
+    if (shell) shell.classList.remove('asc-swell');
+  }
+
+  function breakthrough(rank) {
+    if (isIdle() || !rank || rank <= 2) return;
+    ensureBreakthrough();
+    clearBreakthrough();
+    const splash = document.getElementById('ascensionSplash');
+    if (splash && splash.classList.contains('show')) return;
+    const majorCfg = MAJOR_REALMS[rank] || null;
+    const rankLabel = ASC_RANK_NAMES[rank] || String(rank);
+    btEl.dataset.major = majorCfg ? 'true' : 'false';
+    btEl.dataset.rank = String(rank);
+    btKicker.textContent = majorCfg ? majorCfg.kicker : 'RANK ADVANCEMENT';
+    btRank.textContent = rankLabel + ' · ' + Number(rank).toLocaleString();
+    if (majorCfg) {
+      btEl.style.setProperty('--asc-bt-border', majorCfg.border);
+      btEl.style.setProperty('--asc-bt-accent', majorCfg.accent);
+      btEl.style.setProperty('--asc-bt-glow', majorCfg.glow);
+    } else {
+      btEl.style.removeProperty('--asc-bt-border');
+      btEl.style.removeProperty('--asc-bt-accent');
+      btEl.style.removeProperty('--asc-bt-glow');
+    }
+
+    // Position cleanly ABOVE #boardShell (over toolbar rail, never covering any tile face)
+    const shell = document.getElementById('boardShell');
+    if (shell) {
+      const rect = shell.getBoundingClientRect();
+      const estH = majorCfg ? 62 : 44;
+      const topPx = Math.max(8, Math.round(rect.top - estH - 8));
+      btEl.style.top = topPx + 'px';
+      btEl.style.width = Math.min(Math.round(rect.width), window.innerWidth - 24) + 'px';
+      if (majorCfg && !isReduced()) {
+        shell.style.setProperty('--asc-swell-color', majorCfg.border);
+        shell.style.setProperty('--asc-swell-glow', majorCfg.glow);
+        shell.classList.remove('asc-swell');
+        void shell.offsetWidth;
+        shell.classList.add('asc-swell');
+      }
+    }
+
+    btEl.hidden = false;
+    const dur = majorCfg ? (isReduced() ? 1500 : 2100) : (isReduced() ? 1050 : 1250);
+    const frames = isReduced()
+      ? [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }]
+      : [
+          { opacity: 0, transform: 'translate3d(-50%,-8px,0) scale(.95)' },
+          { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1)', offset: 0.14 },
+          { opacity: 1, transform: 'translate3d(-50%,0,0) scale(1)', offset: 0.84 },
+          { opacity: 0, transform: 'translate3d(-50%,-5px,0) scale(.98)' }
+        ];
+    if (typeof btEl.animate === 'function') {
+      btAnim = btEl.animate(frames, { duration: dur, easing: 'cubic-bezier(.18,.72,.24,1)', fill: 'none' });
+    } else {
+      btEl.style.opacity = '1';
+    }
+    playBreakthroughChime(rank, majorCfg);
+    btTimer = setTimeout(clearBreakthrough, dur);
+  }
+
+  function boot() {
+    const env = document.body.dataset.env || 'env-01';
+    const t = Number(String(env).slice(-1)) || 1;
+    syncTier(t, Number(document.body.dataset.advancement) || 2);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  window.SacredAscension = {
+    syncTier,
+    mergeImpact,
+    breakthrough,
+    clearBreakthrough,
+    getTier: () => currentTier
+  };
 })();
 </script>
 </body>
