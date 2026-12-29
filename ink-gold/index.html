@@ -8591,9 +8591,8 @@ html:root body[data-path] #board .tile.asc-clash-ready .tile-face::after{
 
 /* Full reduced-motion override for v55.14 battlefield aura */
 @media(prefers-reduced-motion:reduce){
-  #ascVfxCanvas,
+  /* tension-lines: canvas stays visible so the static dim tension line still shows */
   #ascBorderVeins .vein-pulse{
-    display:none!important;
     animation:none!important;
   }
   html:root body[data-path] #board .tile.asc-clash-ready .tile-face::after{
@@ -8601,6 +8600,27 @@ html:root body[data-path] #board .tile.asc-clash-ready .tile-face::after{
   }
 }
 /* ===== end layer: s2048-v55-14-battlefield-aura ===== */
+
+/* ===== layer: s2048-tension-lines ===== */
+/* Rank-scaled tension lines between every mergeable pair. Visual only. */
+html:root body[data-path] #board .tile .tile-face{
+  translate:var(--asc-lean-x,0px) var(--asc-lean-y,0px);
+}
+html:root body[data-path] #board .tile.asc-tension-flicker{
+  animation:ascTensionFlicker .42s steps(2,end) infinite!important;
+}
+@keyframes ascTensionFlicker{
+  0%,100%{filter:brightness(1)!important}
+  50%{filter:brightness(1.16)!important}
+}
+#boardShell.asc-tension-pressure{
+  box-shadow:0 0 0 1px rgba(240,62,72,.55),0 0 26px 4px rgba(228,36,46,.38),0 0 60px 10px rgba(120,10,20,.28);
+}
+@media(prefers-reduced-motion:reduce){
+  html:root body[data-path] #board .tile .tile-face{translate:none!important}
+  html:root body[data-path] #board .tile.asc-tension-flicker{animation:none!important}
+}
+/* ===== end layer: s2048-tension-lines ===== */
 
 
 </style>
@@ -13544,7 +13564,7 @@ function animateSlides(moves) {
     const w = boardEl.clientWidth || 0;
     const h = boardEl.clientHeight || 0;
     if (!w || !h) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
     if (w === boardW && h === boardH && dpr === vfxDpr) return;
     boardW = w;
     boardH = h;
@@ -13746,10 +13766,9 @@ function animateSlides(moves) {
         const v = valAt(r, c);
         if (!v) continue;
         const cur = byCoord.get(r + ',' + c);
-        if (prev && cur && prev.value === cur.value && cur.value >= 256) {
+        if (prev && cur && prev.value === cur.value && cur.value >= 2) {
           pairs.push({ a: prev, b: cur, value: cur.value, axis: 'h' });
-          readyEls.add(prev.el);
-          readyEls.add(cur.el);
+          if (cur.value >= 256) { readyEls.add(prev.el); readyEls.add(cur.el); }
         }
         prev = cur || null;
       }
@@ -13760,22 +13779,34 @@ function animateSlides(moves) {
         const v = valAt(r, c);
         if (!v) continue;
         const cur = byCoord.get(r + ',' + c);
-        if (prev && cur && prev.value === cur.value && cur.value >= 256) {
+        if (prev && cur && prev.value === cur.value && cur.value >= 2) {
           pairs.push({ a: prev, b: cur, value: cur.value, axis: 'v' });
-          readyEls.add(prev.el);
-          readyEls.add(cur.el);
+          if (cur.value >= 256) { readyEls.add(prev.el); readyEls.add(cur.el); }
         }
         prev = cur || null;
       }
     }
-    clashPairs = pairs;
+    clashPairs = pairs.slice(0, 24);
     if (!isReduced()) {
       readyEls.forEach((el) => el.classList.add('asc-clash-ready'));
     }
+    applyTensionTileState();
 
     bleedDirty = true;
     paintGridBleed(performance.now());
+    if (isReduced()) paintStaticTension();
     ensureLoopRunning();
+  }
+
+  // Reduced motion: no animation loop, so paint the static tension lines immediately.
+  function paintStaticTension() {
+    if (!vfxCtx || !boardW || !boardH || document.hidden) return;
+    const ctx = vfxCtx;
+    ctx.save();
+    ctx.setTransform(vfxDpr, 0, 0, vfxDpr, VFX_PAD * vfxDpr, VFX_PAD * vfxDpr);
+    ctx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+    drawTensionLines(ctx, performance.now());
+    ctx.restore();
   }
 
   function paintGridBleed(nowMs) {
@@ -14028,69 +14059,233 @@ function animateSlides(moves) {
     }
   }
 
-  // ---------- Pre-Clash Tension Arc Renderer ----------
-  function drawPreClashArcs(ctx, nowMs) {
+  // ---------- Rank-Scaled Tension Lines (every mergeable pair) ----------
+  // Drawn on the existing #ascVfxCanvas, clipped to gaps / empty cells so a line
+  // never paints over a tile portrait, numeral or rank title.
+  const tensionLeaned = new Set();
+  let tensionFlickerEls = new Set();
+  function tensionBand(v) {
+    if (v >= 16384) return 5;
+    if (v >= 2048) return 4;
+    if (v >= 256) return 3;
+    if (v >= 16) return 2;
+    return 1;
+  }
+  function clearLean(el) {
+    el.style.removeProperty('--asc-lean-x');
+    el.style.removeProperty('--asc-lean-y');
+  }
+  function applyTensionTileState() {
+    const reduced = isReduced();
+    const flicker = new Set();
+    const lean = new Map();
+    let pressure = false;
+    for (const p of clashPairs) {
+      const band = tensionBand(p.value);
+      if (band >= 4 && !reduced) { flicker.add(p.a.el); flicker.add(p.b.el); }
+      if (band === 4 && !reduced) {
+        const amp = p.value >= 8192 ? 2.6 : p.value >= 4096 ? 2.2 : 1.8;
+        const dir = p.axis === 'h' ? (p.b.cx > p.a.cx ? 1 : -1) : (p.b.cy > p.a.cy ? 1 : -1);
+        for (const [t, sgn] of [[p.a, dir], [p.b, -dir]]) {
+          const cur = lean.get(t.el) || { x: 0, y: 0 };
+          if (p.axis === 'h') cur.x += sgn * amp; else cur.y += sgn * amp;
+          lean.set(t.el, cur);
+        }
+      }
+      if (band === 5) pressure = true;
+    }
+    tensionFlickerEls.forEach((el) => { if (!flicker.has(el)) el.classList.remove('asc-tension-flicker'); });
+    flicker.forEach((el) => el.classList.add('asc-tension-flicker'));
+    tensionFlickerEls = flicker;
+    tensionLeaned.forEach((el) => { if (!lean.has(el)) clearLean(el); });
+    tensionLeaned.clear();
+    lean.forEach((v, el) => {
+      el.style.setProperty('--asc-lean-x', Math.max(-3, Math.min(3, v.x)).toFixed(2) + 'px');
+      el.style.setProperty('--asc-lean-y', Math.max(-3, Math.min(3, v.y)).toFixed(2) + 'px');
+      tensionLeaned.add(el);
+    });
+    const shell = document.getElementById('boardShell');
+    if (shell) shell.classList.toggle('asc-tension-pressure', pressure);
+  }
+
+  function clipOutsideTiles(ctx) {
+    ctx.beginPath();
+    ctx.rect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+    for (const t of liveTiles) ctx.rect(t.x + 0.5, t.y + 0.5, t.w - 1, t.h - 1);
+    ctx.clip('evenodd');
+  }
+
+  function drawTensionLines(ctx, nowMs) {
     if (!clashPairs.length) return;
+    const reduced = isReduced();
     const tSec = nowMs * 0.001;
+    ctx.save();
+    clipOutsideTiles(ctx);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let sparkBudget = 36;
     for (const pair of clashPairs) {
       const st = styleFor(pair.value);
-      const ax = pair.a.cx, ay = pair.a.cy;
-      const bx = pair.b.cx, by = pair.b.cy;
+      const band = tensionBand(pair.value);
       const isH = pair.axis === 'h';
-      // Anchor at the facing edges of the two combatants so faces stay clean
-      const x0 = isH ? (ax < bx ? pair.a.x + pair.a.w : pair.a.x) : ax;
-      const y0 = isH ? ay : (ay < by ? pair.a.y + pair.a.h : pair.a.y);
-      const x1 = isH ? (ax < bx ? pair.b.x : pair.b.x + pair.b.w) : bx;
-      const y1 = isH ? by : (ay < by ? pair.b.y : pair.b.y + pair.b.h);
+      const a = pair.a, b = pair.b;
+      const x0 = a.cx, y0 = a.cy, x1 = b.cx, y1 = b.cy;
+      const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      const gap = isH ? Math.abs(b.x - a.x) - (b.cx > a.cx ? a.w : b.w) : Math.abs(b.y - a.y) - (b.cy > a.cy ? a.h : b.h);
+      const adjacent = gap < Math.min(a.w, a.h) * 0.5;
+      const seed = a.r * 3.1 + a.c * 1.7 + b.r * 0.9 + b.c * 2.3;
+      const seamHalf = Math.min(a.w, a.h) * (band >= 4 ? 0.46 : band === 3 ? 0.44 : band === 2 ? 0.42 : 0.38);
+      const lowColor = pair.value === 2 ? st.hi : st.main;
 
-      const pulse = 0.55 + 0.45 * Math.sin(tSec * 6.5 + pair.a.r + pair.b.c);
-      const intensity = pair.value >= 8192 ? 1.0 : pair.value >= 2048 ? 0.86 : 0.72;
-      const segments = Math.max(5, Math.min(11, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14)));
-      const jitter = (pair.value >= 8192 ? 7.5 : 5.0) * pulse;
-
-      // Subtle crackling madra arc (2 layered filaments: rank glow + bright core)
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const drawBolt = (lw, stroke, alpha, seedOffset) => {
+      const strokePath = (amp, freq, phase) => {
         ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        for (let i = 1; i < segments; i++) {
-          const f = i / segments;
-          const bxPt = x0 + (x1 - x0) * f;
-          const byPt = y0 + (y1 - y0) * f;
-          const wave = Math.sin(tSec * 24 + i * 3.7 + seedOffset) * jitter * Math.sin(f * Math.PI);
-          if (isH) ctx.lineTo(bxPt, byPt + wave);
-          else ctx.lineTo(bxPt + wave, byPt);
+        const steps = amp > 0 ? Math.max(6, Math.min(28, Math.round(len / 9))) : 1;
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
+          const env = Math.sin(f * Math.PI);
+          const off = amp ? (Math.sin(f * freq + phase) * 0.65 + Math.sin(f * freq * 2.3 + phase * 1.7) * 0.35) * amp * env : 0;
+          const px = x0 + (x1 - x0) * f + nx * off;
+          const py = y0 + (y1 - y0) * f + ny * off;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
-        ctx.lineTo(x1, y1);
-        ctx.strokeStyle = stroke;
-        ctx.globalAlpha = alpha * intensity;
+      };
+      const line = (lw, color, alpha, amp, freq, phase, glow) => {
+        strokePath(amp, freq, phase);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
         ctx.lineWidth = lw;
+        if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; } else { ctx.shadowBlur = 0; }
         ctx.stroke();
+        ctx.shadowBlur = 0;
+      };
+      // Adjacent pairs: the gap is only ~5-10px wide, so add a seam running ALONG the gap
+      // (perpendicular to the pair axis) so the connection is actually visible.
+      const seam = (halfLen, lw, color, alpha, glow) => {
+        if (!adjacent) return;
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(mx - nx * halfLen, my - ny * halfLen);
+        ctx.lineTo(mx + nx * halfLen, my + ny * halfLen);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.lineWidth = lw;
+        if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; } else { ctx.shadowBlur = 0; }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      };
+      // Adjacent pairs: also flood the narrow gap itself with a tier-coloured glow so the
+      // connection reads even when the seam is short (phone / cover-screen widths).
+      const gapGlow = (color, alpha) => {
+        if (!adjacent) return;
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        const half = Math.max(2, gap / 2 + 1);
+        const g = ctx.createLinearGradient(mx - nx * seamHalf, my - ny * seamHalf, mx + nx * seamHalf, my + ny * seamHalf);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.5, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = g;
+        if (isH) ctx.fillRect(mx - half, my - seamHalf, half * 2, seamHalf * 2);
+        else ctx.fillRect(mx - seamHalf, my - half, seamHalf * 2, half * 2);
+        ctx.restore();
       };
 
-      ctx.shadowColor = st.main;
-      ctx.shadowBlur = pair.value >= 8192 ? 12 : 8;
-      drawBolt(pair.value >= 8192 ? 3.2 : 2.4, st.main, 0.72 * pulse, 0);
-      drawBolt(1.25, st.hi, 0.92 * pulse, 1.9);
+      if (reduced) {
+        const lw = band >= 5 ? 3.4 : band >= 4 ? 3.0 : band === 3 ? 2.6 : band === 2 ? 2.2 : 1.8;
+        const al = band >= 3 ? 0.78 : band === 2 ? 0.70 : 0.62;
+        line(lw + 2.2, '#05080A', al * 0.8, 0, 0, 0, 0);
+        line(lw, band === 1 ? lowColor : st.main, al, 0, 0, 0, 0);
+        gapGlow(band === 1 ? lowColor : st.main, al * 0.55);
+        seam(seamHalf, Math.max(lw, Math.min(gap - 1, 5)), band === 1 ? lowColor : st.main, al, 0);
+        continue;
+      }
 
-      // Facing-edge lock-on resonance flares
-      const flareR = (pair.value >= 8192 ? 5.5 : 4.0) * (0.85 + 0.25 * pulse);
-      ctx.globalAlpha = 0.85 * intensity * pulse;
-      ctx.fillStyle = st.hi;
-      ctx.beginPath(); ctx.arc(x0, y0, flareR * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x1, y1, flareR * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      if (band === 1) {
+        const al = pair.value === 2 ? 0.74 : pair.value === 4 ? 0.80 : 0.84;
+        line(3.4, '#05080A', al * 0.75, 0, 0, 0, 0);
+        line(1.7, lowColor, al, 0, 0, 0, 3);
+        gapGlow(lowColor, al * 0.6);
+        seam(seamHalf, Math.min(gap + 1.5, 5.2), '#05080A', al * 0.55, 0);
+        seam(seamHalf, Math.min(gap - 0.5, 3.2), lowColor, Math.min(1, al + 0.1), 4);
+      } else if (band === 2) {
+        const pulse = 0.72 + 0.28 * Math.sin(tSec * 2.2 + seed);
+        line(5.0, '#05080A', 0.55, 0, 0, 0, 0);
+        line(4.2, st.main, 0.34 * pulse, 0, 0, 0, 8);
+        line(2.2, st.hi, 0.92 * pulse, 0, 0, 0, 4);
+        gapGlow(st.main, 0.6 * pulse);
+        seam(seamHalf, Math.min(gap - 1, 3.4), st.hi, 0.92 * pulse, 5);
+      } else if (band === 3) {
+        const pulse = 0.62 + 0.38 * Math.sin(tSec * 6.5 + seed);
+        const amp = (pair.value >= 1024 ? 6.5 : pair.value >= 512 ? 5.8 : 5.0) * (0.7 + 0.3 * pulse);
+        line(7.0, st.main, 0.30 * pulse, amp * 0.6, 9, tSec * 7 + seed, 12);
+        line(3.4, st.main, 0.95 * pulse, amp, 11, tSec * 22 + seed, 10);
+        line(1.6, st.hi, 1.0 * pulse, amp * 0.8, 13, tSec * 26 + seed + 1.9, 4);
+        gapGlow(st.main, 0.7 * pulse);
+        seam(seamHalf, Math.min(gap - 0.5, 4.2), st.main, 0.9 * pulse, 10);
+        seam(seamHalf * 0.8, Math.min(gap - 2, 2.0), st.hi, pulse, 4);
+      } else if (band === 4) {
+        const pulse = 0.66 + 0.34 * Math.sin(tSec * 8.0 + seed);
+        const amp = 7.5 * (0.7 + 0.3 * pulse);
+        line(10.0, st.main, 0.34 * pulse, amp * 0.5, 8, tSec * 6 + seed, 16);
+        line(4.6, st.main, 0.98 * pulse, amp, 12, tSec * 24 + seed, 12);
+        line(3.2, st.hi, 0.75 * pulse, amp * 1.2, 17, -tSec * 19 + seed, 6);
+        line(1.8, '#FFFFFF', 0.9 * pulse, amp * 0.7, 14, tSec * 30 + seed, 3);
+        gapGlow(st.hi, 0.75 * pulse);
+        seam(seamHalf, Math.min(gap - 0.5, 5), st.main, 0.95 * pulse, 12);
+        seam(seamHalf * 0.8, Math.min(gap - 2, 2.2), '#FFFFFF', 0.85 * pulse, 4);
+        const n = Math.min(sparkBudget, adjacent ? 2 : 5);
+        for (let k = 0; k < n; k++) {
+          const f = ((k * 0.37 + tSec * 0.55 + seed) % 1);
+          const life = (tSec * 3.1 + k * 0.61 + seed) % 1;
+          const off = Math.sin(k * 12.9 + Math.floor(tSec * 3.1 + k * 0.61 + seed)) * (6 + life * 9);
+          const px = x0 + (x1 - x0) * f + nx * off;
+          const py = y0 + (y1 - y0) * f + ny * off;
+          ctx.globalAlpha = (1 - life) * 0.95;
+          ctx.fillStyle = k % 2 ? st.hi : '#FFFFFF';
+          ctx.beginPath(); ctx.arc(px, py, 1.3 + (1 - life) * 1.1, 0, Math.PI * 2); ctx.fill();
+          sparkBudget--;
+        }
+      } else {
+        const flick = 0.7 + 0.3 * Math.sin(tSec * 17 + seed) * Math.sin(tSec * 7.3 + seed * 2);
+        const jit = Math.sin(tSec * 41 + seed) * 2.2;
+        const amp = 9 + Math.abs(Math.sin(tSec * 13 + seed)) * 5;
+        ctx.save();
+        ctx.translate(nx * jit, ny * jit);
+        line(14.0, st.main, 0.36 * flick, amp * 0.5, 7, tSec * 9 + seed, 20);
+        line(6.0, st.main, 1.0 * flick, amp, 15, tSec * 33 + seed, 14);
+        line(3.6, '#1A0508', 0.85, amp * 1.3, 21, -tSec * 27 + seed, 0);
+        line(2.6, '#F5D58E', 0.95 * flick, amp * 0.9, 19, tSec * 29 + seed + 2.4, 6);
+        line(1.5, '#FFFFFF', 0.95 * flick, amp * 0.6, 23, -tSec * 37 + seed, 3);
+        gapGlow(st.main, 0.8 * flick);
+        seam(seamHalf, Math.min(gap - 0.5, 6), st.main, flick, 14);
+        seam(seamHalf * 0.8, Math.min(gap - 2, 2.4), '#F5D58E', flick, 5);
+        ctx.restore();
+        const n = Math.min(sparkBudget, adjacent ? 3 : 7);
+        for (let k = 0; k < n; k++) {
+          const cyc = (tSec * 0.9 + k * 0.143 + seed * 0.1) % 1;
+          const f = ((k * 0.29 + seed * 0.37) % 1);
+          const drift = cyc * 16;
+          const sway = Math.sin(tSec * 5 + k * 2.1) * 4;
+          const side = k % 2 ? 1 : -1;
+          const px = x0 + (x1 - x0) * f + nx * (sway + side * drift * 0.6);
+          const py = y0 + (y1 - y0) * f + ny * (side * drift) - cyc * 6;
+          ctx.globalAlpha = (1 - cyc) * 0.95;
+          ctx.fillStyle = k % 3 === 0 ? '#FFB098' : k % 3 === 1 ? '#F5D58E' : '#F03E48';
+          ctx.beginPath(); ctx.arc(px, py, 1.2 + (1 - cyc) * 1.4, 0, Math.PI * 2); ctx.fill();
+          sparkBudget--;
+        }
+      }
     }
+    ctx.restore();
   }
 
   // ---------- Main 60fps Canvas Loop ----------
   function hasLiveWork() {
     if (shockwaves.length || burstParticles.length || auraParticles.length) return true;
+    if (clashPairs.length && !isReduced()) return true;
     if (!isReduced()) {
-      if (clashPairs.length) return true;
       for (const t of liveTiles) if (t.value >= 32) return true;
     }
     return false;
@@ -14153,9 +14348,10 @@ function animateSlides(moves) {
         ctx.restore();
       }
 
-      // 2. Pre-clash tension arcs
-      drawPreClashArcs(ctx, nowMs);
     }
+
+    // 2. Rank-scaled tension lines (all mergeable pairs; static dim lines under reduced motion)
+    drawTensionLines(ctx, nowMs);
 
     // 3. Shockwaves, opposing clash streams, slashes, rune rings & core flashes
     for (let i = shockwaves.length - 1; i >= 0; i--) {
@@ -14504,11 +14700,8 @@ function animateSlides(moves) {
         burstParticles.length = 0;
         shockwaves.length = 0;
         stopLoop();
-        if (vfxCtx && boardW) {
-          vfxCtx.setTransform(vfxDpr, 0, 0, vfxDpr, VFX_PAD * vfxDpr, VFX_PAD * vfxDpr);
-          vfxCtx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
-        }
         document.querySelectorAll('#board .tile.asc-clash-ready').forEach((el) => el.classList.remove('asc-clash-ready'));
+        syncBoard();
       } else {
         syncBoard();
       }
@@ -14532,6 +14725,7 @@ function animateSlides(moves) {
     getStats: () => ({
       liveTiles: liveTiles.length,
       clashPairs: clashPairs.length,
+      tensionPairs: clashPairs.map((p) => ({ value: p.value, axis: p.axis, a: [p.a.r, p.a.c], b: [p.b.r, p.b.c] })),
       auraParticles: auraParticles.length,
       burstParticles: burstParticles.length,
       shockwaves: shockwaves.length,
