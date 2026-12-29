@@ -8654,7 +8654,7 @@ html:root body[data-path] #board .tile.asc-tension-flicker{
           <button id="settingsButton" class="small-button menu-action">Sound &amp; settings</button>
         </div>
         <p class="controls-hint">Swipe to move • Arrow Keys / WASD</p>
-        <div class="version">SACRED 2048 • v55.13.0</div>
+        <div class="version">SACRED 2048 • v55.14.0</div>
       </div>
       <div class="start-art start-art-right"><img src="art/start-right.webp" alt="Reaper sacred artist" /></div>
     </section>
@@ -8873,7 +8873,7 @@ html:root body[data-path] #board .tile.asc-tension-flicker{
       <button id="settingsPerf" class="setting-toggle"></button>
       <button id="settingsUltraMax" class="setting-toggle" hidden></button>
       </div><div class="settings-section"><h4>Updates</h4>
-      <button id="settingsCheckUpdates" class="setting-toggle" type="button">Check for updates (v55.13.0)</button>
+      <button id="settingsCheckUpdates" class="setting-toggle" type="button">Check for updates (v55.14.0)</button>
       <div id="settingsUpdateStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;opacity:.82;text-align:left;padding:2px 4px;" hidden></div>
       </div>
     </div>
@@ -9408,7 +9408,7 @@ function createDrossEngine() {
   }
   // v55.4.0 Upgrade 1: Remove exact floating-point prob from TT hash key so transpositions hit cache.
   function hash(a,b,c,d,depth){let h=Math.imul(a^Math.imul(b,0x9e3779b1),0x85ebca6b)^Math.imul(c,0xc2b2ae35)^Math.imul(d,0x27d4eb2f)^Math.imul(depth,911);h^=h>>>16;return h&262143;}
-  function visit(ctx){ctx.nodes++;if(ctx.nodes>=ctx.maxNodes||((ctx.nodes&255)===0&&performance.now()>=ctx.deadline))throw TIMEOUT;}
+  function visit(ctx){ctx.nodes++;if(ctx.nodes>=ctx.maxNodes||((ctx.nodes&1023)===0&&performance.now()>=ctx.deadline))throw TIMEOUT;}
   function chance(a,b,c,d,depth,prob,ctx){
     visit(ctx);if(prob<ctx.cutoff)return evaluatePacked(a,b,c,d,ctx.base);
     let empty=0;for(let i=0;i<24;i+=6){if(!((a>>>i)&63))empty++;if(!((b>>>i)&63))empty++;if(!((c>>>i)&63))empty++;if(!((d>>>i)&63))empty++;}
@@ -9460,7 +9460,7 @@ function createDrossEngine() {
       try{for(let dir=0;dir<4;dir++)next[dir]=slidePacked(a,b,c,d,dir)?chance(o0,o1,o2,o3,candidate-1,1,ctx):-Infinity;}
       catch(e){if(e===TIMEOUT)break;throw e;}
       scores=next;depth=candidate;best=scores.indexOf(Math.max(...scores));
-      if(options.stableExit&&candidate>=3&&empty>=6&&best===previousBest){const sorted=[...scores].sort((x,y)=>y-x);if(sorted[0]-sorted[1]>Math.abs(sorted[0])*.025)break;}
+      if(options.stableExit&&candidate>=3&&empty>=6&&best===previousBest&&(performance.now()-started)>=(options.minThinkMs||0)){const sorted=[...scores].sort((x,y)=>y-x);if(sorted[0]-sorted[1]>Math.abs(sorted[0])*.025)break;}
       previousBest=best;
     }
     return {direction:directions[best],depth,nodes:ctx.nodes,cacheHits:ctx.hits,elapsed:performance.now()-started,scores};
@@ -9478,7 +9478,7 @@ function createDrossEngine() {
     worker:null, workers:null, parallelFailed:false, nativeFailed:false, nativeJob:null, batch:null, busy:false, pending:null, timer:0, fallbackTimer:0,
     fallbackEngine:null, workerFailed:false, key:'', direction:null,
     assistPending:false,offNoticeUntil:0,offNoticeTimer:0,
-    ultra:false,ultraTimer:0,ultraDeadlineTimer:0,ultraFrame:0,ultraWait:0,ultraWaiting:false,ultraFallbackUntil:0,ultraNextAt:0,prefetch:null,visualAt:0,
+    ultra:false,ultraTimer:0,ultraDeadlineTimer:0,ultraFrame:0,ultraWait:0,ultraWaiting:false,ultraFallbackUntil:0,ultraNextAt:0,ultraCreditMs:80,prefetch:null,visualAt:0,
     ultraControl:document.getElementById('drossUltraButton'),
     control:document.getElementById('drossPortraitButton'),
     layer:document.getElementById('drossGuidance'),
@@ -9511,7 +9511,7 @@ function createDrossEngine() {
     if(!enabled){drossStopUltra();return;}
     if(!dross.enabled||!drossCanObserve())return;
     drossCancelAssist();drossCancelGesture();
-    dross.ultra=true;(clearTimeout(removeClasses.t),motionScope.classList).add('ultra-running','motion-active','mobile-motion-active');drossUltraLabel();
+    dross.ultra=true;dross.ultraCreditMs=80;(clearTimeout(removeClasses.t),motionScope.classList).add('ultra-running','motion-active','mobile-motion-active');drossUltraLabel();
     dross.status.textContent='Dross Ultra on. Press the purple eye to stop.';
     drossInvalidate();drossSchedule();
   }
@@ -9614,17 +9614,54 @@ function createDrossEngine() {
     if(dross.status.textContent!==text)dross.status.textContent=text;
     if(direction)drossSetTitle(`Dross suggests ${direction}. Tap to play it. Hold five seconds to turn Dross off.`);
   }
+  function drossComputeUltraPlan(values){
+    let empty=0,maxTile=0,adjMerges=0;
+    for(let i=0;i<16;i++){
+      const v=values[i];
+      if(!v)empty++;else if(v>maxTile)maxTile=v;
+      if(v){
+        if((i&3)<3&&values[i+1]===v)adjMerges++;
+        if(i<12&&values[i+4]===v)adjMerges++;
+      }
+    }
+    const maxRank=maxTile>0?Math.log2(maxTile):0;
+    if(!dross.fallbackEngine) dross.fallbackEngine=createDrossEngine();
+    const eng=dross.fallbackEngine, ranks=eng.prepare(values);
+    let legalDirs=0, onlyDir=null;
+    if(ranks){
+      for(let d=0;d<4;d++){
+        if(eng.canSlide(ranks,d)){legalDirs++;onlyDir=eng.directions[d];}
+      }
+    }
+    if(legalDirs===1){
+      return {forcedDir:onlyDir,budgetMs:1,hardBudgetMs:1,extraWaitMs:0,maxNodes:10000,maxDepth:2,stableExit:false,minThinkMs:0,tier:'forced'};
+    }
+    let hardBudgetMs,baseExtraMs,minExtraMs,maxDepth,maxNodes,stableExit,tier;
+    if((empty<=2&&maxRank>=10)||(empty<=3&&maxRank>=12)||(legalDirs<=2&&maxRank>=10)){
+      hardBudgetMs=240;baseExtraMs=140;minExtraMs=80;maxDepth=14;maxNodes=4000000;stableExit=false;tier='critical';
+    } else if(empty<=3||(empty===4&&maxRank>=11)||legalDirs<=2){
+      hardBudgetMs=150;baseExtraMs=85;minExtraMs=40;maxDepth=12;maxNodes=2500000;stableExit=false;tier='dangerous';
+    } else if(empty<=5&&(adjMerges<=1||maxRank>=10)){
+      hardBudgetMs=100;baseExtraMs=35;minExtraMs=15;maxDepth=10;maxNodes=1800000;stableExit=false;tier='tight';
+    } else if(empty>=6&&adjMerges>=2&&legalDirs>=3&&maxRank<12){
+      hardBudgetMs=40;baseExtraMs=0;minExtraMs=0;maxDepth=8;maxNodes=750000;stableExit=true;tier='open';
+    } else {
+      hardBudgetMs=65;baseExtraMs=15;minExtraMs=10;maxDepth=10;maxNodes=1500000;stableExit=true;tier='normal';
+    }
+    const extraWaitMs=(tier==='open'||tier==='normal')
+      ? baseExtraMs
+      : Math.max(minExtraMs,Math.min(baseExtraMs,Math.round(minExtraMs+dross.ultraCreditMs*0.7)));
+    const minThinkMs=tier==='open'?0:Math.max(0,ULTRA_SLIDE_MS-5);
+    return {forcedDir:null,budgetMs:hardBudgetMs,hardBudgetMs,extraWaitMs,maxNodes,maxDepth,stableExit,minThinkMs,tier};
+  }
   function drossSearchOptions(values){
-    let empty=0,maxTile=0;
-    for(let i=0;i<values.length;i++){const v=values[i];if(!v)empty++;else if(v>maxTile)maxTile=v;}
+    let empty=0;
+    for(let i=0;i<values.length;i++){if(!values[i])empty++;}
     if(!dross.ultra){
       return {budgetMs:DEVICE_PROFILE.mobile?110:150,maxNodes:900000,maxDepth:empty<=3?10:8,stableExit:false};
     }
-    // v55.5.0: Dynamic time & depth budgeting (depth 12-14 tight endgame, snappy early boards).
-    if(empty<=3&&maxTile>=1024) return {budgetMs:240,maxNodes:3500000,maxDepth:14,stableExit:true};
-    if(empty<=3||(empty===4&&maxTile>=2048)) return {budgetMs:150,maxNodes:2500000,maxDepth:12,stableExit:true};
-    if(empty<=6) return {budgetMs:65,maxNodes:1500000,maxDepth:10,stableExit:true};
-    return {budgetMs:25,maxNodes:750000,maxDepth:8,stableExit:true};
+    const p=drossComputeUltraPlan(values);
+    return {budgetMs:p.budgetMs,maxNodes:p.maxNodes,maxDepth:p.maxDepth,stableExit:p.stableExit,minThinkMs:p.minThinkMs,extraWaitMs:p.extraWaitMs,tier:p.tier};
   }
   function drossFallback(job) {
     if(!dross.fallbackEngine) dross.fallbackEngine=createDrossEngine();
@@ -9644,6 +9681,11 @@ function createDrossEngine() {
   function drossFinishJob(reply,result){
     if(dross.prefetch?.id===reply.id&&dross.prefetch.key===reply.key){
       clearTimeout(dross.ultraDeadlineTimer);dross.ultraDeadlineTimer=0;
+      if(dross.prefetch.waitStarted>0){
+        const waited=Math.max(0,performance.now()-dross.prefetch.waitStarted);
+        dross.ultraCreditMs=Math.max(0,Math.min(220,dross.ultraCreditMs+(ULTRA_EXTRA_WAIT_MS-waited)));
+        dross.prefetch.waitStarted=0;
+      }
       dross.prefetch.result=result;
       // Keep this recommendation private until the exact planned board is
       // committed. Normal validation/animation gating still owns the move.
@@ -9811,15 +9853,20 @@ function createDrossEngine() {
   }
   function drossPrefetch(values,sequence,generation){
     if(!dross.ultra||!dross.enabled||!drossCanObserve()||dross.busy||dross.workerFailed)return;
-    const options=drossSearchOptions(values);
-    // v55.9.0: Browser JS workers cannot share an atomic deadline across threads without COOP/COEP,
-    // so align prefetch budget with the 40 ms slide + short extra wait (native solver keeps its full
-    // budget through slide+commit and is soft-limited via setSolveDeadline when the slide ends).
-    if(!drossHasNativeSolver()){
-      options.budgetMs=Math.min(options.budgetMs,ULTRA_SLIDE_MS+ULTRA_EXTRA_WAIT_MS);
+    const plan=drossComputeUltraPlan(values);
+    const key=generation+':'+sequence+':'+values.join(',');
+    if(plan.forcedDir){
+      dross.prefetch={id:dross.revision,key,values,options:plan,extraWaitMs:0,waitStarted:0,isPrefetch:true,deadlineSet:true,
+        result:{direction:plan.forcedDir,depth:1,nodes:1,cacheHits:0,elapsed:0}};
+      return;
     }
-    const job={id:dross.revision,key:generation+':'+sequence+':'+values.join(','),values,
-      options,isPrefetch:true,deadlineSet:false};
+    const options={budgetMs:plan.hardBudgetMs,maxNodes:plan.maxNodes,maxDepth:plan.maxDepth,stableExit:plan.stableExit,minThinkMs:plan.minThinkMs};
+    // v55.14.0: Risk-adaptive budget. JS workers use 40ms + risk-scaled extraWaitMs (capped by hardBudgetMs);
+    // native solver keeps hardBudgetMs through slide+commit and is soft-limited via setSolveDeadline(extraWaitMs).
+    if(!drossHasNativeSolver()){
+      options.budgetMs=Math.min(plan.hardBudgetMs,ULTRA_SLIDE_MS+plan.extraWaitMs);
+    }
+    const job={id:dross.revision,key,values,options,extraWaitMs:plan.extraWaitMs,waitStarted:0,isPrefetch:true,deadlineSet:false};
     dross.prefetch=job;
     if(!drossSendToWorkers(job,true)) dross.prefetch=null;
   }
@@ -9832,18 +9879,26 @@ function createDrossEngine() {
       dross.key=key;
       if(ready.result){
         clearTimeout(dross.ultraDeadlineTimer);dross.ultraDeadlineTimer=0;
+        if(!ready.deadlineSet) dross.ultraCreditMs=Math.min(220,dross.ultraCreditMs+ULTRA_EXTRA_WAIT_MS);
         dross.prefetch=null;drossPresent(ready,ready.result);
       } else if(dross.ultra&&!ready.deadlineSet){
-        // v55.9.0: Slide and commit finished while prefetch is still running.
-        // Allow at most ULTRA_EXTRA_WAIT_MS more, then stop at the deepest shared completed depth.
+        // v55.14.0: Risk-adaptive post-slide extra wait + synchronous late-result check before any fallback.
         ready.deadlineSet=true;
+        ready.waitStarted=performance.now();
+        const extraMs=Number.isFinite(ready.extraWaitMs)?ready.extraWaitMs:ULTRA_EXTRA_WAIT_MS;
         if(drossHasNativeSolver()&&dross.nativeJob&&dross.nativeJob.id===ready.id&&dross.nativeJob.key===ready.key){
-          try{window.SacredNative.setSolveDeadline?.(ready.id,ready.key,ULTRA_EXTRA_WAIT_MS);}catch(_){}
+          try{window.SacredNative.setSolveDeadline?.(ready.id,ready.key,extraMs);}catch(_){}
         }
         clearTimeout(dross.ultraDeadlineTimer);
         dross.ultraDeadlineTimer=setTimeout(()=>{
           dross.ultraDeadlineTimer=0;
           if(!dross.ultra||dross.prefetch!==ready||ready.id!==dross.revision||ready.key!==drossBoardKey()||ready.result)return;
+          if(drossHasNativeSolver()&&typeof window.SacredNative.tryConsumeCompleted==='function'){
+            try{
+              const late=window.SacredNative.tryConsumeCompleted(ready.id,ready.key);
+              if(late){window.__sacredNativeResult(late);return;}
+            }catch(_){}
+          }
           dross.prefetch=null;
           if(dross.nativeJob&&dross.nativeJob.id===ready.id&&dross.nativeJob.key===ready.key){
             dross.nativeJob=null;dross.busy=false;try{window.SacredNative?.cancelSolve?.();}catch(_){}
@@ -9853,7 +9908,7 @@ function createDrossEngine() {
             try{dross.worker.terminate();}catch(_){}dross.worker=null;dross.busy=false;
           }
           drossFallback(ready);
-        },ULTRA_EXTRA_WAIT_MS+100);
+        },extraMs+180);
       }
       return;
     }
@@ -12077,6 +12132,7 @@ function animateSlides(moves) {
         }
       }
       if(!canMove()){showGameOver();return;}
+      if(dross.ultra) drossSchedule();
       if(present&&!document.hidden){
         if(ANDROID_FEEL){try{AndroidFeel.impact(activeAndroidPlan,feedback);reactToMerge(strongest);comboFeedback(result.newMerged.size,0);}catch(_){AndroidFeel.audio.clear();}}
         else{fxFrame(()=>{if(generation!==runGeneration)return;MergeFeedback.impact(feedback);shakeBoard(strongest,feedback);scoreFloat(strongest,result.gained);});queuePresentation(strongest,result.newMerged.size,0);}
@@ -12084,7 +12140,7 @@ function animateSlides(moves) {
         if(next)requestMove(next,nextOrigin);else if(!ANDROID_FEEL)drainPresentation();
       }
       updatePerformanceHud();
-      drossSchedule();
+      if(!dross.ultra) drossSchedule();
     };
     finishMoveNow=commit;
     try{await animateSlides(result.moves);}finally{commit();}
@@ -12439,7 +12495,7 @@ function animateSlides(moves) {
   settingsSfx.addEventListener('click',()=>{sfxEnabled=!sfxEnabled;storage.setItem('sacred2048Sfx',sfxEnabled?'1':'0');if(sfxEnabled){if(ANDROID_FEEL)AndroidFeel.warmAudio();else getBattleAudio();}else MergeFeedback.clear();refreshSettings();});
   if(settingsPerf) settingsPerf.addEventListener('click',()=>{performanceHudEnabled=!performanceHudEnabled;storage.setItem('sacred2048PerfHud',performanceHudEnabled?'1':'0');refreshSettings();});
   if(settingsUltraMax) settingsUltraMax.addEventListener('click',()=>{if(!ULTRA_MAX_AVAILABLE)return;ultraMaxSpeed=!ultraMaxSpeed;storage.setItem('sacred2048UltraMaxSpeed',ultraMaxSpeed?'1':'0');refreshSettings();});
-  const APP_VERSION_NAME='55.13.0',APP_VERSION_CODE=551300,UPDATE_MANIFEST_URL='https://throwryuken.github.io/app-releases/sacred-2048/latest.json';
+  const APP_VERSION_NAME='55.14.0',APP_VERSION_CODE=551400,UPDATE_MANIFEST_URL='https://throwryuken.github.io/app-releases/sacred-2048/latest.json';
   const settingsCheckUpdates=document.getElementById('settingsCheckUpdates');
   const settingsUpdateStatus=document.getElementById('settingsUpdateStatus');
   let updateUiState={status:'idle'};
@@ -13462,7 +13518,73 @@ function animateSlides(moves) {
 
   // Board snapshot for living auras, Lord+ grid bleed, and pre-clash tension arcs
   const VFX_PAD = 36;
-  let boardW = 0, boardH = 0, vfxDpr = 1;
+  let vfxDpr = 1;
+  let bleedDpr = 1;
+  let boardW = 0;
+  let boardH = 0;
+  let cachedCells = null;
+  let lastBoardSig = '';
+  let lastDrawTs = 0;
+  let lastBleedTs = 0;
+  let lastBurstTs = 0;
+  let resizeObs = null;
+  const glowSpriteCache = new Map();
+  const flashSpriteCache = new Map();
+  const dotSpriteCache = new Map();
+  const isUltra = () => {
+    const ms = document.getElementById('motionScope');
+    return Boolean(ms && ms.classList.contains('ultra-running'));
+  };
+  function getGlowSprite(rgb) {
+    let c = glowSpriteCache.get(rgb);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const gctx = c.getContext('2d');
+    const g = gctx.createRadialGradient(64, 64, 8, 64, 64, 64);
+    g.addColorStop(0, 'rgba(' + rgb + ',1)');
+    g.addColorStop(0.55, 'rgba(' + rgb + ',0.42)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 128, 128);
+    glowSpriteCache.set(rgb, c);
+    return c;
+  }
+  function getFlashSprite(rgb) {
+    let c = flashSpriteCache.get(rgb);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const gctx = c.getContext('2d');
+    const g = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,252,240,0.95)');
+    g.addColorStop(0.42, 'rgba(' + rgb + ',0.65)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 128, 128);
+    flashSpriteCache.set(rgb, c);
+    return c;
+  }
+  function getDotSprite(color, glow) {
+    const key = color + '|' + glow;
+    let c = dotSpriteCache.get(key);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const gctx = c.getContext('2d');
+    const g = gctx.createRadialGradient(16, 16, 2, 16, 16, 15);
+    g.addColorStop(0, color);
+    g.addColorStop(0.38, glow || color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 32, 32);
+    gctx.fillStyle = color;
+    gctx.beginPath();
+    gctx.arc(16, 16, 5, 0, Math.PI * 2);
+    gctx.fill();
+    dotSpriteCache.set(key, c);
+    return c;
+  }
   let liveTiles = [];      // { r, c, value, x, y, w, h, cx, cy, el }
   let clashPairs = [];     // { a, b, value, axis }
   let comboStreak = 0;
@@ -13554,26 +13676,49 @@ function animateSlides(moves) {
       boardEl.appendChild(vfxCanvas);
       vfxCtx = vfxCanvas.getContext('2d');
     }
-    resizeCanvases();
+    if (!resizeObs && typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resizeCanvases());
+      resizeObs.observe(boardEl);
+    }
+    if (!boardW || !boardH) resizeCanvases();
     return true;
   }
 
   function resizeCanvases() {
     const boardEl = document.getElementById('board');
     if (!boardEl || !vfxCanvas || !gridBleedCanvas) return;
-    const w = boardEl.clientWidth || 0;
-    const h = boardEl.clientHeight || 0;
+    const w = boardEl.clientWidth;
+    const h = boardEl.clientHeight;
     if (!w || !h) return;
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    if (w === boardW && h === boardH && dpr === vfxDpr) return;
+    const bDpr = Math.min(1.5, dpr);
+    if (w === boardW && h === boardH && dpr === vfxDpr && bDpr === bleedDpr) return;
     boardW = w;
     boardH = h;
     vfxDpr = dpr;
-    gridBleedCanvas.width = Math.round(w * dpr);
-    gridBleedCanvas.height = Math.round(h * dpr);
+    bleedDpr = bDpr;
+    cachedCells = null;
+    gridBleedCanvas.width = Math.round(w * bDpr);
+    gridBleedCanvas.height = Math.round(h * bDpr);
     vfxCanvas.width = Math.round((w + VFX_PAD * 2) * dpr);
     vfxCanvas.height = Math.round((h + VFX_PAD * 2) * dpr);
     bleedDirty = true;
+  }
+
+  function getCellGeom(boardEl) {
+    if (cachedCells && boardW && boardH) return cachedCells;
+    const cells = boardEl.querySelectorAll('.cell');
+    if (cells.length >= 16) {
+      const arr = new Array(16);
+      for (let i = 0; i < 16; i++) {
+        const c = cells[i];
+        const x = c.offsetLeft, y = c.offsetTop, w = c.offsetWidth || 80, h = c.offsetHeight || 80;
+        arr[i] = { x, y, w, h, cx: x + w * 0.5, cy: y + h * 0.5 };
+      }
+      cachedCells = arr;
+      return arr;
+    }
+    return null;
   }
 
   function syncTier(tier, _rank) {
@@ -13731,6 +13876,7 @@ function animateSlides(moves) {
       ? tilePoolArr
       : Array.from(boardEl.querySelectorAll('.tile'));
 
+    const geom = getCellGeom(boardEl);
     for (const el of pool) {
       if (!el || el.hidden || el.style.display === 'none') {
         if (el) el.classList.remove('asc-clash-ready');
@@ -13740,10 +13886,11 @@ function animateSlides(moves) {
       const c = Number(el.dataset.col);
       const value = Number(el.dataset.value) || 0;
       if (!value || Number.isNaN(r) || Number.isNaN(c)) continue;
-      const x = el.offsetLeft;
-      const y = el.offsetTop;
-      const w = el.offsetWidth || 80;
-      const h = el.offsetHeight || 80;
+      const g = geom && geom[r * 4 + c];
+      const x = g ? g.x : el.offsetLeft;
+      const y = g ? g.y : el.offsetTop;
+      const w = g ? g.w : (el.offsetWidth || 80);
+      const h = g ? g.h : (el.offsetHeight || 80);
       const item = { r, c, value, x, y, w, h, cx: x + w * 0.5, cy: y + h * 0.5, el };
       tiles.push(item);
       byCoord.set(r + ',' + c, item);
@@ -13813,7 +13960,7 @@ function animateSlides(moves) {
     if (!gridBleedCtx || !boardW || !boardH) return;
     const ctx = gridBleedCtx;
     ctx.save();
-    ctx.setTransform(vfxDpr, 0, 0, vfxDpr, 0, 0);
+    ctx.setTransform(bleedDpr, 0, 0, bleedDpr, 0, 0);
     ctx.clearRect(0, 0, boardW, boardH);
 
     // Lord+ tiles (256+) radiate battlefield spiritual pressure across surrounding cells
@@ -13833,15 +13980,13 @@ function animateSlides(moves) {
         t.value >= 8192  ? 0.28 :
         t.value >= 2048  ? 0.23 : 0.18
       ) * pulse;
-      const grad = ctx.createRadialGradient(t.cx, t.cy, t.w * 0.18, t.cx, t.cy, radius);
-      grad.addColorStop(0, 'rgba(' + st.rgb + ',' + alpha.toFixed(3) + ')');
-      grad.addColorStop(0.55, 'rgba(' + st.rgb + ',' + (alpha * 0.42).toFixed(3) + ')');
-      grad.addColorStop(1, 'rgba(' + st.rgb + ',0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, boardW, boardH);
+      const sprite = getGlowSprite(st.rgb);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.drawImage(sprite, t.cx - radius, t.cy - radius, radius * 2, radius * 2);
     }
     ctx.restore();
     bleedDirty = false;
+    lastBleedTs = nowMs;
     return hasPressure;
   }
 
@@ -14152,12 +14297,16 @@ function animateSlides(moves) {
       };
       const line = (lw, color, alpha, amp, freq, phase, glow) => {
         strokePath(amp, freq, phase);
+        const aClamped = Math.max(0, Math.min(1, alpha));
         ctx.strokeStyle = color;
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        if (glow) {
+          ctx.globalAlpha = aClamped * 0.28;
+          ctx.lineWidth = lw + glow * 0.65;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = aClamped;
         ctx.lineWidth = lw;
-        if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; } else { ctx.shadowBlur = 0; }
         ctx.stroke();
-        ctx.shadowBlur = 0;
       };
       // Adjacent pairs: the gap is only ~5-10px wide, so add a seam running ALONG the gap
       // (perpendicular to the pair axis) so the connection is actually visible.
@@ -14167,12 +14316,16 @@ function animateSlides(moves) {
         ctx.beginPath();
         ctx.moveTo(mx - nx * halfLen, my - ny * halfLen);
         ctx.lineTo(mx + nx * halfLen, my + ny * halfLen);
+        const aClamped = Math.max(0, Math.min(1, alpha));
         ctx.strokeStyle = color;
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        if (glow) {
+          ctx.globalAlpha = aClamped * 0.28;
+          ctx.lineWidth = lw + glow * 0.55;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = aClamped;
         ctx.lineWidth = lw;
-        if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; } else { ctx.shadowBlur = 0; }
         ctx.stroke();
-        ctx.shadowBlur = 0;
       };
       // Adjacent pairs: also flood the narrow gap itself with a tier-coloured glow so the
       // connection reads even when the seam is short (phone / cover-screen widths).
@@ -14305,14 +14458,26 @@ function animateSlides(moves) {
   function tickVfx(nowMs) {
     rafId = 0;
     if (isIdle() || !vfxCtx || !boardW || !boardH) return;
-    const dt = Math.min(0.05, Math.max(0.004, (nowMs - lastFrameTs) / 1000));
+    const ultra = isUltra();
+    // During Ultra, simulate & draw canvas VFX at ~28 Hz with smooth dt integration to free CPU for the solver
+    if (ultra && (nowMs - lastDrawTs) < 34) {
+      if (hasLiveWork()) rafId = requestAnimationFrame(tickVfx);
+      return;
+    }
+    lastDrawTs = nowMs;
+    const dt = Math.min(0.06, Math.max(0.004, (nowMs - lastFrameTs) / 1000));
     lastFrameTs = nowMs;
 
-    resizeCanvases();
-
-    // Gently breathe Lord+ grid spiritual pressure if any 256+ tile is on board
-    if (!isReduced() && (bleedDirty || liveTiles.some((t) => t.value >= 256))) {
+    // Gently breathe Lord+ grid spiritual pressure if any 256+ tile is on board (throttled during Ultra)
+    if (!isReduced() && (bleedDirty || ((!ultra || (nowMs - lastBleedTs) >= 160) && liveTiles.some((t) => t.value >= 256)))) {
       paintGridBleed(nowMs);
+    }
+
+    // Cap particle pools tightly during Ultra
+    if (ultra) {
+      if (auraParticles.length > 24) auraParticles.length = 24;
+      if (burstParticles.length > 40) burstParticles.length = 40;
+      if (shockwaves.length > 14) shockwaves.length = 14;
     }
 
     const ctx = vfxCtx;
@@ -14337,15 +14502,9 @@ function animateSlides(moves) {
           p.y += p.vy * dt;
         }
         const a = Math.sin(f * Math.PI) * 0.82;
-        ctx.save();
+        const rad = p.sz * (1 - f * 0.35) * 2.4;
         ctx.globalAlpha = a;
-        ctx.shadowColor = p.glow;
-        ctx.shadowBlur = 7;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.sz * (1 - f * 0.35), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.drawImage(getDotSprite(p.color, p.glow), p.x - rad, p.y - rad, rad * 2, rad * 2);
       }
 
     }
@@ -14365,14 +14524,8 @@ function animateSlides(moves) {
       if (s.kind === 'flash') {
         const r = s.r0 + (s.r1 - s.r0) * ease;
         const a = s.alpha * Math.pow(1 - f, 1.8);
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
-        g.addColorStop(0, 'rgba(255,252,240,' + (a * 0.95).toFixed(3) + ')');
-        g.addColorStop(0.42, 'rgba(' + s.rgb + ',' + (a * 0.65).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(' + s.rgb + ',0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.drawImage(getFlashSprite(s.rgb), s.x - r, s.y - r, r * 2, r * 2);
       } else if (s.kind === 'clashStreams') {
         const a = s.alpha * (1 - f);
         const head = s.reach * (1 - ease * 0.92);
@@ -14393,9 +14546,11 @@ function animateSlides(moves) {
           ctx.beginPath();
           ctx.moveTo(dir * tail, 0);
           ctx.lineTo(dir * head, 0);
+          ctx.strokeStyle = s.hi;
+          ctx.globalAlpha = a * 0.30;
+          ctx.lineWidth = s.lw + 5;
+          ctx.stroke();
           ctx.strokeStyle = s.color;
-          ctx.shadowColor = s.hi;
-          ctx.shadowBlur = 10;
           ctx.globalAlpha = a;
           ctx.lineWidth = s.lw;
           ctx.stroke();
@@ -14413,11 +14568,16 @@ function animateSlides(moves) {
         }
         ctx.beginPath();
         ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        const rw = Math.max(0.8, s.lw * (1 - f * 0.45));
+        if (s.glow && s.glow !== 'transparent') {
+          ctx.strokeStyle = s.glow;
+          ctx.globalAlpha = a * 0.28;
+          ctx.lineWidth = rw + 5;
+          ctx.stroke();
+        }
         ctx.strokeStyle = s.color;
-        ctx.shadowColor = s.glow;
-        ctx.shadowBlur = 12;
         ctx.globalAlpha = a;
-        ctx.lineWidth = Math.max(0.8, s.lw * (1 - f * 0.45));
+        ctx.lineWidth = rw;
         ctx.stroke();
       } else if (s.kind === 'slash') {
         const half = (s.len * (0.25 + 0.85 * ease)) * 0.5;
@@ -14442,9 +14602,11 @@ function animateSlides(moves) {
         ctx.beginPath();
         ctx.moveTo(-half, 0);
         ctx.lineTo(half, 0);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = a * 0.26;
+        ctx.lineWidth = s.lw + 5;
+        ctx.stroke();
         ctx.strokeStyle = grad;
-        ctx.shadowColor = s.color;
-        ctx.shadowBlur = 12;
         ctx.globalAlpha = a;
         ctx.lineWidth = s.lw;
         ctx.stroke();
@@ -14455,8 +14617,6 @@ function animateSlides(moves) {
         ctx.translate(s.x, s.y);
         ctx.rotate(rot);
         ctx.strokeStyle = s.color;
-        ctx.shadowColor = s.accent;
-        ctx.shadowBlur = 10;
         ctx.globalAlpha = a;
         ctx.lineWidth = 1.65;
         ctx.beginPath();
@@ -14513,8 +14673,6 @@ function animateSlides(moves) {
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
       ctx.strokeStyle = p.color;
-      ctx.shadowColor = p.rim || p.color;
-      ctx.shadowBlur = p.rim ? 4 : 8;
       ctx.lineWidth = p.sz;
       ctx.stroke();
       ctx.restore();
@@ -14534,6 +14692,9 @@ function animateSlides(moves) {
       return;
     }
     if (!opts.present || isIdle()) return;
+    const nowCommit = performance.now();
+    if (opts.ultra && (result.strongestMerge || 0) < 256 && (nowCommit - lastBurstTs) < 70) return;
+    lastBurstTs = nowCommit;
     if (!ensureBoardCanvases()) return;
 
     comboStreak = Math.min(12, comboStreak + 1);
