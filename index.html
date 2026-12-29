@@ -8654,7 +8654,7 @@ html:root body[data-path] #board .tile.asc-tension-flicker{
           <button id="settingsButton" class="small-button menu-action">Sound &amp; settings</button>
         </div>
         <p class="controls-hint">Swipe to move • Arrow Keys / WASD</p>
-        <div class="version">SACRED 2048 • v55.14.0</div>
+        <div class="version">SACRED 2048 • v55.15.0</div>
       </div>
       <div class="start-art start-art-right"><img src="art/start-right.webp" alt="Reaper sacred artist" /></div>
     </section>
@@ -8873,7 +8873,7 @@ html:root body[data-path] #board .tile.asc-tension-flicker{
       <button id="settingsPerf" class="setting-toggle"></button>
       <button id="settingsUltraMax" class="setting-toggle" hidden></button>
       </div><div class="settings-section"><h4>Updates</h4>
-      <button id="settingsCheckUpdates" class="setting-toggle" type="button">Check for updates (v55.14.0)</button>
+      <button id="settingsCheckUpdates" class="setting-toggle" type="button">Check for updates (v55.15.0)</button>
       <div id="settingsUpdateStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;opacity:.82;text-align:left;padding:2px 4px;" hidden></div>
       </div>
     </div>
@@ -9633,26 +9633,24 @@ function createDrossEngine() {
         if(eng.canSlide(ranks,d)){legalDirs++;onlyDir=eng.directions[d];}
       }
     }
+    // Truly forced single legal move: playing it is always mathematically optimal.
     if(legalDirs===1){
       return {forcedDir:onlyDir,budgetMs:1,hardBudgetMs:1,extraWaitMs:0,maxNodes:10000,maxDepth:2,stableExit:false,minThinkMs:0,tier:'forced'};
     }
-    let hardBudgetMs,baseExtraMs,minExtraMs,maxDepth,maxNodes,stableExit,tier;
+    // v55.15.0: Maximum statistical best move at all times — full hard budget, no soft cutoffs, no stableExit, no credit caps.
+    let hardBudgetMs,maxDepth,maxNodes,tier;
     if((empty<=2&&maxRank>=10)||(empty<=3&&maxRank>=12)||(legalDirs<=2&&maxRank>=10)){
-      hardBudgetMs=240;baseExtraMs=140;minExtraMs=80;maxDepth=14;maxNodes=4000000;stableExit=false;tier='critical';
+      hardBudgetMs=480;maxDepth=16;maxNodes=8000000;tier='critical';
     } else if(empty<=3||(empty===4&&maxRank>=11)||legalDirs<=2){
-      hardBudgetMs=150;baseExtraMs=85;minExtraMs=40;maxDepth=12;maxNodes=2500000;stableExit=false;tier='dangerous';
+      hardBudgetMs=340;maxDepth=15;maxNodes=6000000;tier='dangerous';
     } else if(empty<=5&&(adjMerges<=1||maxRank>=10)){
-      hardBudgetMs=100;baseExtraMs=35;minExtraMs=15;maxDepth=10;maxNodes=1800000;stableExit=false;tier='tight';
-    } else if(empty>=6&&adjMerges>=2&&legalDirs>=3&&maxRank<12){
-      hardBudgetMs=40;baseExtraMs=0;minExtraMs=0;maxDepth=8;maxNodes=750000;stableExit=true;tier='open';
+      hardBudgetMs=240;maxDepth=14;maxNodes=4500000;tier='tight';
+    } else if(empty>=7&&adjMerges>=2&&legalDirs>=3&&maxRank<10){
+      hardBudgetMs=110;maxDepth=10;maxNodes=2000000;tier='open';
     } else {
-      hardBudgetMs=65;baseExtraMs=15;minExtraMs=10;maxDepth=10;maxNodes=1500000;stableExit=true;tier='normal';
+      hardBudgetMs=160;maxDepth=12;maxNodes=3000000;tier='normal';
     }
-    const extraWaitMs=(tier==='open'||tier==='normal')
-      ? baseExtraMs
-      : Math.max(minExtraMs,Math.min(baseExtraMs,Math.round(minExtraMs+dross.ultraCreditMs*0.7)));
-    const minThinkMs=tier==='open'?0:Math.max(0,ULTRA_SLIDE_MS-5);
-    return {forcedDir:null,budgetMs:hardBudgetMs,hardBudgetMs,extraWaitMs,maxNodes,maxDepth,stableExit,minThinkMs,tier};
+    return {forcedDir:null,budgetMs:hardBudgetMs,hardBudgetMs,extraWaitMs:hardBudgetMs,maxNodes,maxDepth,stableExit:false,minThinkMs:hardBudgetMs,tier};
   }
   function drossSearchOptions(values){
     let empty=0;
@@ -9681,11 +9679,7 @@ function createDrossEngine() {
   function drossFinishJob(reply,result){
     if(dross.prefetch?.id===reply.id&&dross.prefetch.key===reply.key){
       clearTimeout(dross.ultraDeadlineTimer);dross.ultraDeadlineTimer=0;
-      if(dross.prefetch.waitStarted>0){
-        const waited=Math.max(0,performance.now()-dross.prefetch.waitStarted);
-        dross.ultraCreditMs=Math.max(0,Math.min(220,dross.ultraCreditMs+(ULTRA_EXTRA_WAIT_MS-waited)));
-        dross.prefetch.waitStarted=0;
-      }
+      dross.prefetch.waitStarted=0;
       dross.prefetch.result=result;
       // Keep this recommendation private until the exact planned board is
       // committed. Normal validation/animation gating still owns the move.
@@ -9860,12 +9854,8 @@ function createDrossEngine() {
         result:{direction:plan.forcedDir,depth:1,nodes:1,cacheHits:0,elapsed:0}};
       return;
     }
-    const options={budgetMs:plan.hardBudgetMs,maxNodes:plan.maxNodes,maxDepth:plan.maxDepth,stableExit:plan.stableExit,minThinkMs:plan.minThinkMs};
-    // v55.14.0: Risk-adaptive budget. JS workers use 40ms + risk-scaled extraWaitMs (capped by hardBudgetMs);
-    // native solver keeps hardBudgetMs through slide+commit and is soft-limited via setSolveDeadline(extraWaitMs).
-    if(!drossHasNativeSolver()){
-      options.budgetMs=Math.min(plan.hardBudgetMs,ULTRA_SLIDE_MS+plan.extraWaitMs);
-    }
+    // v55.15.0: Full hard budget for both native and JS workers; no soft truncation or stableExit.
+    const options={budgetMs:plan.hardBudgetMs,maxNodes:plan.maxNodes,maxDepth:plan.maxDepth,stableExit:false,minThinkMs:plan.hardBudgetMs};
     const job={id:dross.revision,key,values,options,extraWaitMs:plan.extraWaitMs,waitStarted:0,isPrefetch:true,deadlineSet:false};
     dross.prefetch=job;
     if(!drossSendToWorkers(job,true)) dross.prefetch=null;
@@ -9879,16 +9869,13 @@ function createDrossEngine() {
       dross.key=key;
       if(ready.result){
         clearTimeout(dross.ultraDeadlineTimer);dross.ultraDeadlineTimer=0;
-        if(!ready.deadlineSet) dross.ultraCreditMs=Math.min(220,dross.ultraCreditMs+ULTRA_EXTRA_WAIT_MS);
         dross.prefetch=null;drossPresent(ready,ready.result);
       } else if(dross.ultra&&!ready.deadlineSet){
-        // v55.14.0: Risk-adaptive post-slide extra wait + synchronous late-result check before any fallback.
+        // v55.15.0: Let every Ultra move finish its full hard budget (no post-commit deadline cut).
+        // Hang-only watchdog with synchronous tryConsumeCompleted race guard.
         ready.deadlineSet=true;
         ready.waitStarted=performance.now();
-        const extraMs=Number.isFinite(ready.extraWaitMs)?ready.extraWaitMs:ULTRA_EXTRA_WAIT_MS;
-        if(drossHasNativeSolver()&&dross.nativeJob&&dross.nativeJob.id===ready.id&&dross.nativeJob.key===ready.key){
-          try{window.SacredNative.setSolveDeadline?.(ready.id,ready.key,extraMs);}catch(_){}
-        }
+        const hangGuardMs=(Number.isFinite(ready.options?.budgetMs)?ready.options.budgetMs:480)+1500;
         clearTimeout(dross.ultraDeadlineTimer);
         dross.ultraDeadlineTimer=setTimeout(()=>{
           dross.ultraDeadlineTimer=0;
@@ -9908,7 +9895,7 @@ function createDrossEngine() {
             try{dross.worker.terminate();}catch(_){}dross.worker=null;dross.busy=false;
           }
           drossFallback(ready);
-        },extraMs+180);
+        },hangGuardMs);
       }
       return;
     }
@@ -12114,12 +12101,11 @@ function animateSlides(moves) {
       RunChronicle.commit(result,origin);
       retainMovingTiles(result.moves);
       if(ANDROID_FEEL){AndroidFeel.quiet=!present||document.hidden;try{render();}finally{AndroidFeel.quiet=false;MobileMotion.handoff();}}else render();
-      window.SacredAscension?.onMoveCommit?.(board,result,direction,{ultra:dross.ultra,present:present&&!document.hidden});
       result.mergedValues.forEach(unlockRank);
       const strongest=result.strongestMerge||0;
       const next=present?queuedDirection:null,nextOrigin=queuedOrigin;
       queuedDirection=null;moveLocked=false;pendingAndroidBoard=null;if(!dross.ultra)removeClasses(motionScope,'motion-active');
-      saveGame(!present || document.hidden);
+      if(!present || document.hidden) saveGame(true);
       if(strongest){
         if(present&&!document.hidden){trackMilestone(strongest);if(ANDROID_FEEL)AndroidFeel.soundtrack(strongest,generation);else advanceSoundtrack(strongest);}
         else{
@@ -12131,13 +12117,21 @@ function animateSlides(moves) {
           if(present)showFinalVictory();
         }
       }
-      if(!canMove()){showGameOver();return;}
+      if(!canMove()){saveGame(true);showGameOver();return;}
       if(dross.ultra) drossSchedule();
+      const planForImpact=activeAndroidPlan;
+      activeAndroidPlan=null;
       if(present&&!document.hidden){
-        if(ANDROID_FEEL){try{AndroidFeel.impact(activeAndroidPlan,feedback);reactToMerge(strongest);comboFeedback(result.newMerged.size,0);}catch(_){AndroidFeel.audio.clear();}}
-        else{fxFrame(()=>{if(generation!==runGeneration)return;MergeFeedback.impact(feedback);shakeBoard(strongest,feedback);scoreFloat(strongest,result.gained);});queuePresentation(strongest,result.newMerged.size,0);}
-        activeAndroidPlan=null;
-        if(next)requestMove(next,nextOrigin);else if(!ANDROID_FEEL)drainPresentation();
+        // v55.15.0: Start any queued swipe immediately; defer heavy canvas commit VFX & localStorage save to post-paint rAF.
+        if(next) requestMove(next,nextOrigin);
+        const snapBoard=board, snapUltra=dross.ultra;
+        requestAnimationFrame(()=>{
+          if(generation!==runGeneration)return;
+          window.SacredAscension?.onMoveCommit?.(snapBoard,result,direction,{ultra:snapUltra,present:!document.hidden});
+          if(ANDROID_FEEL){try{AndroidFeel.impact(planForImpact,feedback);reactToMerge(strongest);comboFeedback(result.newMerged.size,0);}catch(_){AndroidFeel.audio.clear();}}
+          else{MergeFeedback.impact(feedback);shakeBoard(strongest,feedback);scoreFloat(strongest,result.gained);queuePresentation(strongest,result.newMerged.size,0);if(!moveLocked)drainPresentation();}
+          saveGame(false);
+        });
       }
       updatePerformanceHud();
       if(!dross.ultra) drossSchedule();
@@ -12424,9 +12418,9 @@ function animateSlides(moves) {
     if(!gameScreen.classList.contains('active') || event.isPrimary===false || touchStart || event.button!==0 || event.target.closest('button') || gameOverlay.classList.contains('show')) return;
     const metrics=getBoardMetrics();
     const width=metrics.boardWidth;
-    const threshold=ANDROID_FEEL ? Math.max(9,Math.min(14,width*.03)) : DEVICE_PROFILE.tablet
-      ? Math.max(12,Math.min(18,width*.026))
-      : Math.max(11,Math.min(19,width*.032));
+    const threshold=ANDROID_FEEL ? Math.max(7,Math.min(11,width*.022)) : DEVICE_PROFILE.tablet
+      ? Math.max(11,Math.min(16,width*.024))
+      : Math.max(10,Math.min(17,width*.028));
     touchStart={
       x:event.clientX,
       y:event.clientY,
@@ -12434,8 +12428,8 @@ function animateSlides(moves) {
       id:event.pointerId,
       boardWidth:width,
       threshold,
-      fastThreshold:ANDROID_FEEL?Math.max(7.5,threshold*.72):Math.max(8,threshold*.66),
-      commitThreshold:ANDROID_FEEL?threshold:threshold*1.18
+      fastThreshold:ANDROID_FEEL?Math.max(6,threshold*.7):Math.max(7,threshold*.65),
+      commitThreshold:ANDROID_FEEL?threshold:threshold*1.1
     };
     swipeCommitted=false;
     boardShell.classList.add('swiping');
@@ -12449,7 +12443,7 @@ function animateSlides(moves) {
     const dy=event.clientY-touchStart.y;
     const maxAxis=Math.max(Math.abs(dx),Math.abs(dy));
 
-    if(maxAxis>=touchStart.commitThreshold || (ANDROID_FEEL&&maxAxis>=touchStart.fastThreshold&&maxAxis/Math.max(1,performance.now()-touchStart.time)>.45))finishSwipe(event);
+    if(maxAxis>=touchStart.commitThreshold || (ANDROID_FEEL&&maxAxis>=touchStart.fastThreshold&&maxAxis/Math.max(1,performance.now()-touchStart.time)>.32))finishSwipe(event);
   },{passive:true});
 
   boardShell.addEventListener('pointerup',(event)=>{
@@ -12473,7 +12467,7 @@ function animateSlides(moves) {
     }
   },{passive:true});
 
-  boardShell.addEventListener('touchmove',e=>{if(touchStart && e.cancelable)e.preventDefault();},{passive:false});
+  // v55.15.0: boardShell has CSS touch-action:none!important — no blocking non-passive touchmove listener needed.
   boardShell.addEventListener('lostpointercapture',()=>{touchStart=null;swipeCommitted=false;removeClasses(boardShell,'swiping');});
   boardShell.addEventListener('contextmenu',(event)=>event.preventDefault());
 
@@ -12495,7 +12489,7 @@ function animateSlides(moves) {
   settingsSfx.addEventListener('click',()=>{sfxEnabled=!sfxEnabled;storage.setItem('sacred2048Sfx',sfxEnabled?'1':'0');if(sfxEnabled){if(ANDROID_FEEL)AndroidFeel.warmAudio();else getBattleAudio();}else MergeFeedback.clear();refreshSettings();});
   if(settingsPerf) settingsPerf.addEventListener('click',()=>{performanceHudEnabled=!performanceHudEnabled;storage.setItem('sacred2048PerfHud',performanceHudEnabled?'1':'0');refreshSettings();});
   if(settingsUltraMax) settingsUltraMax.addEventListener('click',()=>{if(!ULTRA_MAX_AVAILABLE)return;ultraMaxSpeed=!ultraMaxSpeed;storage.setItem('sacred2048UltraMaxSpeed',ultraMaxSpeed?'1':'0');refreshSettings();});
-  const APP_VERSION_NAME='55.14.0',APP_VERSION_CODE=551400,UPDATE_MANIFEST_URL='https://throwryuken.github.io/app-releases/sacred-2048/latest.json';
+  const APP_VERSION_NAME='55.15.0',APP_VERSION_CODE=551500,UPDATE_MANIFEST_URL='https://throwryuken.github.io/app-releases/sacred-2048/latest.json';
   const settingsCheckUpdates=document.getElementById('settingsCheckUpdates');
   const settingsUpdateStatus=document.getElementById('settingsUpdateStatus');
   let updateUiState={status:'idle'};
@@ -12868,8 +12862,8 @@ function animateSlides(moves) {
       }
       if(!paths.length)return Promise.resolve();
       const fast=movePresentationRate>1;
-      const duration=fast?ULTRA_SLIDE_MS:moveEffectDuration(reduced()?100:maxDistance<=1?135:maxDistance===2?145:150);
-      report={duration,frames:0,rafFrames:0,timerFrames:0,worst:0,clones:paths.length,samples:[],mode:'MOBILE CLONE',coreOnly};
+      const duration=fast?ULTRA_SLIDE_MS:moveEffectDuration(reduced()?75:maxDistance<=1?95:maxDistance===2?105:115);
+      report={duration,frames:0,rafFrames:0,timerFrames:0,worst:0,clones:paths.length,samples:[],mode:'MOBILE COMPOSITOR',coreOnly};
       // Prepare all image and label state before revealing a single clone.
       for(const {item,source,from} of paths){
         const {root,img,rank,value}=item;
@@ -12888,57 +12882,61 @@ function animateSlides(moves) {
       paths.forEach(({source})=>{source.style.opacity='0';});
       active=paths.map(p=>p.item);
       if(!dross.ultra)(clearTimeout(removeClasses.t),motionScope.classList).add('mobile-motion-active','motion-active');
+      window.SacredAscension?.setSliding?.(true);
       notePerformanceActivity(850);
       return new Promise(resolve=>{
         pending=resolve;
         const sequence=moveSequence;
-        let launched=false;
-        const launch=()=>{
-          if(launched||!pending)return;launched=true;cancelAnimationFrame(raf);clearTimeout(fallbackTimer);raf=0;fallbackTimer=0;
-          if(sequence!==moveSequence){clear();return;}
-          const start=performance.now();
-          let last=start,lastFraction=0;
-          // Explicit currentTime preserves monotonic mobile travel without rewriting
-          // inline CSS (and matching the whole tile subtree) on every frame.
-          for(const {item,dx,dy} of paths)if(seekingSupported!==false&&item.root.animate)try{
-            item.animation=item.root.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${dx}px,${dy}px,0)`}],{duration,fill:'both',easing:'linear'});
-            item.animation.pause();item.animation.currentTime=0;
-          }catch(_){item.animation?.cancel();item.animation=null;}
-          const finish=()=>{clearTimeout(watchdog);clearTimeout(fallbackTimer);cancelAnimationFrame(sampleRaf);if(!pending)return;const done=pending;pending=null;done();};
-          // Explicit frame placement avoids mobile WAAPI animations stuck with a null startTime.
-          const sample=(t,fromRaf)=>{
-            if(!pending)return;
-            report.frames++;if(fromRaf)report.rafFrames++;else report.timerFrames++;
-            report.worst=Math.max(report.worst,t-last);last=t;
-            // A delayed callback must not consume an entire short slide. Keep
-            // progress monotonic and show intermediate positions under load.
-            const fraction=Math.min(1,Math.max(lastFraction,Math.min((t-start)/duration,lastFraction+(fast?.5:1))));
-            lastFraction=fraction;
-            const eased=fast?fraction*fraction*(3-2*fraction):1-Math.pow(1-fraction,reduced()?2:2.35);
-            for(const {item,dx,dy} of paths){if(item.animation)item.animation.currentTime=eased*duration;else{const transform=`translate3d(${(dx*eased).toFixed(2)}px,${(dy*eased).toFixed(2)}px,0)`;if(item.root.style.transform!==transform)item.root.style.transform=transform;}}
-            if(seekingSupported===null&&fraction>.05&&paths[0].item.animation){
-              // One capability check per session, including WebViews whose paused
-              // animations fail to apply currentTime. Keep the proven inline fallback.
-              const {item,dx,dy}=paths[0];try{const m=new DOMMatrixReadOnly(getComputedStyle(item.root).transform);seekingSupported=Math.abs(m.m41-dx*eased)<1&&Math.abs(m.m42-dy*eased)<1;}catch(_){seekingSupported=false;}
-              if(!seekingSupported)for(const {item,dx,dy} of paths){item.animation?.cancel();item.animation=null;item.root.style.transform=`translate3d(${dx*eased}px,${dy*eased}px,0)`;}
-            }
-            if(performanceHudEnabled&&(!report.samples.length||fraction>=report.samples.length*.25)){
-              const matrix=getComputedStyle(paths[0].item.root).transform;
-              report.samples.push({fraction:+fraction.toFixed(2),currentTime:+(t-start).toFixed(1),transform:matrix});
-            }
-            if(fraction<1){
-              let called=false;
-              sampleRaf=requestAnimationFrame(time=>{if(called)return;called=true;clearTimeout(fallbackTimer);sample(time,true);});
-              if(!paths[0].item.root.animate)fallbackTimer=setTimeout(()=>{if(called)return;called=true;cancelAnimationFrame(sampleRaf);sample(performance.now(),false);},fast?40:27);
-            }else finish();
-          };
-          sample(start,false);
-          watchdog=setTimeout(()=>{for(const {item,dx,dy} of paths){if(item.animation)item.animation.currentTime=duration;else item.root.style.transform=`translate3d(${dx}px,${dy}px,0)`;}finish();},duration+180);
+        const finish=()=>{
+          clearTimeout(watchdog);clearTimeout(fallbackTimer);cancelAnimationFrame(sampleRaf);
+          window.SacredAscension?.setSliding?.(false);
+          if(!pending)return;const done=pending;pending=null;done();
         };
-        // Ultra is already dispatched on a frame boundary. Prepare its clones
-        // and start sampling there, avoiding a second frame of startup latency.
-        if(movePresentationRate>1)launch();
-        else{raf=requestAnimationFrame(launch);fallbackTimer=setTimeout(launch,45);}
+        if(sequence!==moveSequence){clear();window.SacredAscension?.setSliding?.(false);return;}
+        const easing=fast?'cubic-bezier(.42,0,.58,1)':(reduced()?'ease-out':'cubic-bezier(.20,.82,.25,1)');
+        const canNativeWaapi=!!paths[0].item.root.animate;
+        if(canNativeWaapi){
+          // v55.15.0: Launch GPU-composited WAAPI immediately (0 extra rAF delay, 0 per-frame JS work).
+          let remaining=paths.length;
+          const onOneDone=()=>{if(--remaining<=0)finish();};
+          for(const {item,dx,dy} of paths){
+            try{
+              const anim=item.root.animate(
+                [{transform:'translate3d(0,0,0)'},{transform:`translate3d(${dx}px,${dy}px,0)`}],
+                {duration,fill:'both',easing}
+              );
+              item.animation=anim;
+              anim.finished.then(onOneDone,onOneDone);
+            }catch(_){
+              item.animation=null;
+              item.root.style.transform=`translate3d(${dx}px,${dy}px,0)`;
+              onOneDone();
+            }
+          }
+          watchdog=setTimeout(()=>{
+            for(const {item,dx,dy} of paths){
+              if(item.animation){try{item.animation.finish();}catch(_){}}
+              else item.root.style.transform=`translate3d(${dx}px,${dy}px,0)`;
+            }
+            finish();
+          },duration+120);
+        } else {
+          // Fallback if WAAPI is unavailable
+          const start=performance.now();
+          let lastFraction=0;
+          const sample=(t)=>{
+            if(!pending)return;
+            const fraction=Math.min(1,Math.max(lastFraction,(t-start)/duration));
+            lastFraction=fraction;
+            const eased=1-Math.pow(1-fraction,2.2);
+            for(const {item,dx,dy} of paths){
+              item.root.style.transform=`translate3d(${(dx*eased).toFixed(2)}px,${(dy*eased).toFixed(2)}px,0)`;
+            }
+            if(fraction<1) sampleRaf=requestAnimationFrame(sample); else finish();
+          };
+          sample(start);
+          watchdog=setTimeout(finish,duration+140);
+        }
       });
     }
     function face(tile,value,isMerge){
@@ -13595,6 +13593,19 @@ function animateSlides(moves) {
   const shockwaves = [];      // expanding rings, slashes, rune rings, opposing streams, core flashes
   let rafId = 0;
   let lastFrameTs = 0;
+  let slidingNow = false;
+  let tensionStaticDirty = false;
+  let prevDirty = null;
+  let curDirty = null;
+  function markDirty(x0, y0, x1, y1) {
+    if (!curDirty) curDirty = { x0, y0, x1, y1 };
+    else {
+      if (x0 < curDirty.x0) curDirty.x0 = x0;
+      if (y0 < curDirty.y0) curDirty.y0 = y0;
+      if (x1 > curDirty.x1) curDirty.x1 = x1;
+      if (y1 > curDirty.y1) curDirty.y1 = y1;
+    }
+  }
   let auraSpawnAcc = 0;
   let bleedDirty = true;
 
@@ -13703,6 +13714,8 @@ function animateSlides(moves) {
     vfxCanvas.width = Math.round((w + VFX_PAD * 2) * dpr);
     vfxCanvas.height = Math.round((h + VFX_PAD * 2) * dpr);
     bleedDirty = true;
+    prevDirty = null;
+    tensionStaticDirty = true;
   }
 
   function getCellGeom(boardEl) {
@@ -13951,7 +13964,19 @@ function animateSlides(moves) {
     const ctx = vfxCtx;
     ctx.save();
     ctx.setTransform(vfxDpr, 0, 0, vfxDpr, VFX_PAD * vfxDpr, VFX_PAD * vfxDpr);
-    ctx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+    // v55.15.0: Clear only the previous frame's dirty bounding box instead of all 5.76M px on Fold Inner 3x DPR!
+    if (prevDirty) {
+      const pad = 6;
+      const cx0 = Math.max(-VFX_PAD, Math.floor(prevDirty.x0 - pad));
+      const cy0 = Math.max(-VFX_PAD, Math.floor(prevDirty.y0 - pad));
+      const cx1 = Math.min(boardW + VFX_PAD, Math.ceil(prevDirty.x1 + pad));
+      const cy1 = Math.min(boardH + VFX_PAD, Math.ceil(prevDirty.y1 + pad));
+      if (cx1 > cx0 && cy1 > cy0) ctx.clearRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+    } else {
+      ctx.clearRect(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD * 2, boardH + VFX_PAD * 2);
+    }
+    curDirty = null;
+    tensionStaticDirty = false;
     drawTensionLines(ctx, performance.now());
     ctx.restore();
   }
@@ -14251,6 +14276,7 @@ function animateSlides(moves) {
     });
     const shell = document.getElementById('boardShell');
     if (shell) shell.classList.toggle('asc-tension-pressure', pressure);
+    tensionStaticDirty = true;
   }
 
   function clipOutsideTiles(ctx) {
@@ -14265,7 +14291,6 @@ function animateSlides(moves) {
     const reduced = isReduced();
     const tSec = nowMs * 0.001;
     ctx.save();
-    clipOutsideTiles(ctx);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     let sparkBudget = 36;
@@ -14274,6 +14299,26 @@ function animateSlides(moves) {
       const band = tensionBand(pair.value);
       const isH = pair.axis === 'h';
       const a = pair.a, b = pair.b;
+      // v55.15.0: Fast axis-aligned scissor clip for the exact empty corridor between a and b
+      // (avoids 17-rect evenodd alpha-mask rasterization across 2400x2400 Fold-Inner canvas!).
+      ctx.save();
+      ctx.beginPath();
+      if (isH) {
+        const left = b.cx > a.cx ? (a.x + a.w - 0.5) : (b.x + b.w - 0.5);
+        const right = b.cx > a.cx ? (b.x + 0.5) : (a.x + 0.5);
+        const top = Math.min(a.y, b.y);
+        const bot = Math.max(a.y + a.h, b.y + b.h);
+        ctx.rect(left, top, Math.max(1, right - left), bot - top);
+        markDirty(left - 4, top - 4, right + 4, bot + 4);
+      } else {
+        const top = b.cy > a.cy ? (a.y + a.h - 0.5) : (b.y + b.h - 0.5);
+        const bot = b.cy > a.cy ? (b.y + 0.5) : (a.y + 0.5);
+        const left = Math.min(a.x, b.x);
+        const right = Math.max(a.x + a.w, b.x + b.w);
+        ctx.rect(left, top, right - left, Math.max(1, bot - top));
+        markDirty(left - 4, top - 4, right + 4, bot + 4);
+      }
+      ctx.clip();
       const x0 = a.cx, y0 = a.cy, x1 = b.cx, y1 = b.cy;
       const len = Math.hypot(x1 - x0, y1 - y0) || 1;
       const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
@@ -14430,14 +14475,21 @@ function animateSlides(moves) {
           sparkBudget--;
         }
       }
+      ctx.restore();
     }
     ctx.restore();
   }
 
   // ---------- Main 60fps Canvas Loop ----------
+  function hasAnimatedTension() {
+    if (isReduced()) return false;
+    for (const p of clashPairs) if (p.value >= 16) return true;
+    return false;
+  }
   function hasLiveWork() {
+    if (tensionStaticDirty) return true;
     if (shockwaves.length || burstParticles.length || auraParticles.length) return true;
-    if (clashPairs.length && !isReduced()) return true;
+    if (hasAnimatedTension()) return true;
     if (!isReduced()) {
       for (const t of liveTiles) if (t.value >= 32) return true;
     }
@@ -14458,9 +14510,15 @@ function animateSlides(moves) {
   function tickVfx(nowMs) {
     rafId = 0;
     if (isIdle() || !vfxCtx || !boardW || !boardH) return;
+    // v55.15.0: Yield 100% of main-thread & GPU bandwidth to active manual tile slides (canvas keeps its last painted frame).
+    if (slidingNow && !isUltra()) {
+      if (hasLiveWork()) rafId = requestAnimationFrame(tickVfx);
+      return;
+    }
     const ultra = isUltra();
-    // During Ultra, simulate & draw canvas VFX at ~28 Hz with smooth dt integration to free CPU for the solver
-    if (ultra && (nowMs - lastDrawTs) < 34) {
+    const bigHiDpr = vfxCanvas && (vfxCanvas.width * vfxCanvas.height > 1800000);
+    const minInterval = ultra ? 34 : (bigHiDpr ? (shockwaves.length ? 22 : 33) : 0);
+    if (minInterval && (nowMs - lastDrawTs) < minInterval) {
       if (hasLiveWork()) rafId = requestAnimationFrame(tickVfx);
       return;
     }
@@ -14468,8 +14526,8 @@ function animateSlides(moves) {
     const dt = Math.min(0.06, Math.max(0.004, (nowMs - lastFrameTs) / 1000));
     lastFrameTs = nowMs;
 
-    // Gently breathe Lord+ grid spiritual pressure if any 256+ tile is on board (throttled during Ultra)
-    if (!isReduced() && (bleedDirty || ((!ultra || (nowMs - lastBleedTs) >= 160) && liveTiles.some((t) => t.value >= 256)))) {
+    // Gently breathe Lord+ grid spiritual pressure (always throttled >=140ms — 0.4 Hz sine never needs 60 Hz redraws)
+    if (!isReduced() && (bleedDirty || ((nowMs - lastBleedTs) >= 140 && liveTiles.some((t) => t.value >= 256)))) {
       paintGridBleed(nowMs);
     }
 
@@ -14505,6 +14563,7 @@ function animateSlides(moves) {
         const rad = p.sz * (1 - f * 0.35) * 2.4;
         ctx.globalAlpha = a;
         ctx.drawImage(getDotSprite(p.color, p.glow), p.x - rad, p.y - rad, rad * 2, rad * 2);
+        markDirty(p.x - rad, p.y - rad, p.x + rad, p.y + rad);
       }
 
     }
@@ -14679,7 +14738,8 @@ function animateSlides(moves) {
     }
 
     ctx.restore();
-
+    if (shockwaves.length || burstParticles.length) markDirty(-VFX_PAD, -VFX_PAD, boardW + VFX_PAD, boardH + VFX_PAD);
+    prevDirty = curDirty;
     if (hasLiveWork()) {
       rafId = requestAnimationFrame(tickVfx);
     }
@@ -14876,6 +14936,7 @@ function animateSlides(moves) {
   }
 
   window.SacredAscension = {
+    setSliding(v) { slidingNow = !!v; if (!slidingNow) { lastFrameTs = performance.now(); if (!rafId && hasLiveWork()) rafId = requestAnimationFrame(tickVfx); } },
     syncTier,
     syncBoard,
     onMoveCommit,
